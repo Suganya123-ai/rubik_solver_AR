@@ -1,0 +1,15 @@
+id: richardson_retractor
+name: 'Richardson retractor'
+aliases:
+- Lg Richardson Retractor
+family: retractors_elevators
+shape: double_blade
+length_mm: 245
+width_mm: 40
+stub: true
+uses: []
+look_alikes: []
+note: 'STUB from a count sheet: identification fields only. Add uses, handling and
+  defects from the manufacturer IFU or teaching material before relying on it.'
+source: https://www.organdonationalliance.org/wp-content/uploads/2020/10/Major-INSTRUMENT-INVENTORY-CHECKLIST.pdf
+size_note: typical catalogue size (unverified; was 220 x 30 placeholder). Measure the real instrument.

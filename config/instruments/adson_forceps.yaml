@@ -1,0 +1,19 @@
+id: adson_forceps
+name: Adson tissue forceps
+aliases: [adson, adsons, thumb forceps, pickups]
+family: forceps
+specialty: [general_surgery]
+shape: forceps
+length_mm: 120
+width_mm: 14
+visual_cues: Small thumb (tweezer-style) forceps with a wide handle that narrows sharply to a fine tip; with or without teeth.
+uses:
+  - Holding skin edges during suturing.
+  - Handling delicate tissue.
+variants:
+  - With teeth (1x2) - better grip on skin.
+  - Without teeth (serrated) - gentler on delicate tissue.
+multi_purpose: Mainly tissue handling; toothed vs non-toothed is a fine-grained identification test.
+common_defects: [misaligned tips, bent tips, worn or broken teeth, weak spring]
+look_alikes: [adson_forceps_toothed, adson_forceps_non_toothed]
+source: Demo knowledge base from the project brief. Verify against the manufacturer IFU.

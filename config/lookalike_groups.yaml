@@ -1,0 +1,16 @@
+# Instrument families: the look-alike classifier may only change a name WITHIN a family (it can turn a
+# "Kelly" into a "mosquito", never scissors into a retractor). Public-dataset classes included.
+groups:
+  ringed_clamps: [kelly_hemostat, mosquito_hemostat, crile_hemostat, needle_holder, straight_artery_forceps,
+                  angled_artery_forceps, towel_clip, allis_forceps, babcock_forceps, lahey_forceps, sponge_forceps,
+                  pean_hemostat, right_angle_needle_holder]
+  thumb_forceps: [adson_forceps, bonney_forceps_toothed, bonney_forceps_non_toothed, gillies_forceps_toothed,
+                  debakey_forceps, straight_tweezers,
+                  dissecting_forceps_toothed, dissecting_forceps_non_toothed]
+  scissors: [mayo_scissors, metzenbaum_scissors, dressing_scissors, curved_gum_scissors,
+            curved_surgical_scissors, straight_surgical_scissors]
+  scalpel_handles: [scalpel_handle_3, scalpel_handle_4]
+  retractors_elevators: [army_navy_retractor, minnesota_retractor, periosteal_elevator, dental_elevator,
+                         cross_bar_elevator,
+                         farabeuf_retractor]
+  probes_dissectors: [grooved_probe, buttoned_probe_with_eyelet, curved_dissector, straight_dissector]

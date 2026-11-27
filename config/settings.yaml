@@ -1,0 +1,73 @@
+# Runtime settings. Trays and instruments live in config/trays and config/instruments.
+camera:
+  index: 1              # 1 = iPhone (Continuity Camera) on this Mac; 0 = built-in webcam
+  width: 1920          # keep the same as training captures (training/capture.py default)
+  height: 1080
+  fps: 30
+  flip: both            # iPhone mounted upside down: rotate 180°. none | horizontal | vertical | both - un-mirror a camera (e.g. an iPhone)
+
+detector:
+  type: auto            # auto = trained model if weights exist, else mock | yolo | mock
+  weights: weights/soup_v4_v7a_08.pt    # round 4 (24-25 Nov): better than weights/soup_v4_v6m_07.pt on real + hand-held tests
+  confidence: 0.4
+  imgsz: 1024           # same as training
+  fine_weights: ""                     # off for the paper kit (steel look-alike classifier: weights/fine_cls_v3.pt)
+  hinge_weights: ""                    # off for the paper kit (steel open/closed check: weights/hinge_cls.pt)
+  smoothing_frames: 8   # class vote window per tracked tool
+  size_warnings: false  # "size fits a ... better" notes: off for the paper kit (cut-out lengths wobble +-10 mm); on for real steel
+  out_of_tray_names:    # a name that isn't on the loaded tray -> what it really is on this bench (paper Basic-tray kit:
+    explorer: scalpel_handle_3   # the scalpel handle lying on the wooden floor gets read as a dental explorer)
+
+llm:
+  provider: auto        # auto | azure | openai | claude | gemini | ollama | mock  (auto = first one with a key)
+  model: ""             # optional override (Azure uses its deployment)
+  allow_general: true   # questions the documents don't cover get a general-knowledge answer, always labelled
+
+tray:
+  default: basic_general_surgery
+
+layout:
+  auto_find: true               # follow the tray in the picture (printed mat, else outline); no clicking needed
+  outline_fallback: false       # paper kit: never fall back to "largest rectangle" (it finds the white sheet, ~125 px off)
+  remember_tray: data/tray_position.json   # camera + mat taped down: start from the last sure position of the mat
+
+guidance:
+  position_tolerance_mm: 30     # within this distance of the slot centre = aligned (15 for real trays; paper kit is laid loosely)
+  angle_tolerance_deg: 20       # within this rotation of the slot angle = aligned
+  occupied_radius_mm: 18        # a different tool this close to an empty slot "occupies" it
+  start_mode: guided            # free (check) | guided | fixup: the mode the app starts in
+
+hands:
+  enabled: true                 # MediaPipe hand tracking (weights/hand_landmarker.task): which tool is in the hand
+
+logging:
+  dir: data/sessions
+  stable_frames: 8              # a status must hold this many frames before it is logged
+
+glasses:
+  screen: auto                  # auto = second display if connected, else a window
+  show_camera: true             # false = overlay only on black (best on see-through lenses)
+  camera_dim: 0.45              # 0..1 brightness of the camera image in glasses mode
+
+voice:
+  enabled: true                 # false = never load the speech model (push-to-talk off)
+  model: base.en                # faster-whisper model: tiny.en (fastest) | base.en | small.en (most accurate)
+
+server:
+  port: 8765                    # python main.py --serve -> ws://<laptop>:8765/state
+
+defects:
+  type: "off"                   # off for the paper kit (steel-trained damage check flags paper). auto: mock damage (key X) with mock tools; weights/anomaly.npz with a model | off
+  model: weights/anomaly.npz    # python -m training.fit_anomaly
+  period_s: 2.0                 # re-check each tracked tool at most this often (runs in the background)
+
+privacy:
+  retention_days: 30            # session logs, assembly records and audit logs older than this are deleted
+                                # at start-up (0 = keep forever). Evidence photos have faces blurred.
+
+bridge:                         # python main.py --source bridge: the glasses' camera via the Beam Pro (android_bridge/)
+  port: 8766                    # the phone connects to ws://<laptop>:8766/feed and /view
+  flip: none                    # the glasses' camera is upright
+  camera_dim: 0.8               # guide pictures sent to the glasses "with picture": camera brightness
+  view_width: 1280
+  view_height: 720

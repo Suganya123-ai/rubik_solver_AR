@@ -1,0 +1,20 @@
+id: kelly_hemostat
+name: Kelly hemostat
+aliases: [kelly, kelly clamp, hemostat]
+family: clamp
+specialty: [general_surgery]
+shape: ringed
+length_mm: 140
+width_mm: 45
+visual_cues: Ring handles, ratchet lock, jaws serrated only on the distal half. Larger than a mosquito.
+uses:
+  - Clamping larger blood vessels.
+  - Blunt dissection.
+  - Holding tissue.
+multi_purpose: Yes - clamping, blunt dissection and holding tissue.
+handling_notes:
+  - Store with the ratchet open (unlocked) for sterilization.
+common_defects: [misaligned jaws, ratchet slipping, worn serrations, stiff box lock]
+look_alikes: [mosquito_hemostat, needle_holder]
+distinguishing: Bigger than a mosquito and serrated only halfway; a needle holder has short, thick, cross-hatched jaws.
+source: Demo knowledge base from the project brief. Verify against the manufacturer IFU.

@@ -1,0 +1,15 @@
+id: kilner_retractor_cats_paw
+name: Kilner Retractor Cats Paw
+aliases:
+- KILNER RETRACTOR CATS PAW
+family: retractors_elevators
+shape: double_blade
+length_mm: 165
+width_mm: 20
+stub: true
+uses: []
+look_alikes: []
+note: 'STUB from a count sheet: identification fields only. Add uses, handling and
+  defects from the manufacturer IFU or teaching material before relying on it.'
+source: https://www.surgicalholdings.co.uk/minor-general-set.html
+size_note: typical catalogue size (unverified; was 220 x 30 placeholder). Measure the real instrument.

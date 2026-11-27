@@ -1,0 +1,14 @@
+# Step procedure for the agent core (platform demo): same orchestrator, different procedure library.
+# SAMPLE procedure for the demo - fictional, not a site's actual energy-control procedure.
+id: loto_pump
+name: Lockout/Tagout - centrifugal pump
+doc: PROC-LOTO-002            # citations for this procedure come from this document
+steps:
+  - {id: notify,   text: "Notify the operators and affected employees that the pump will be shut down", cite: "§2"}
+  - {id: shutdown, text: "Shut the pump down with its normal stop control", cite: "§3"}
+  - {id: isolate,  text: "Open the motor disconnect and close the suction and discharge valves", cite: "§3"}
+  - {id: lock,     text: "Put your personal padlock and tag on the disconnect", cite: "§4", expect: ["padlock", "tag"], evidence: true}
+  - {id: bleed,    text: "Release stored energy: open the casing drain and vent, wait until flow stops", cite: "§5", evidence: true}
+  - {id: verify,   text: "Verify zero energy: press START at the local panel; the pump must not run", cite: "§6", verify_phrase: "zero energy", evidence: true}
+  - {id: work,     text: "Do the maintenance work", cite: "§7"}
+  - {id: restore,  text: "Restore: clear tools and people, remove your lock and tag, re-energize", cite: "§8", evidence: true}

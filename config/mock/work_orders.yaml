@@ -1,0 +1,7 @@
+# MOCK work orders (fictional) for the second-procedure platform demo.
+work_orders:
+  "7781":
+    title: Replace mechanical seal, pump P-101
+    location: Unit 2, cooling-water pump bay
+    procedure: loto_pump
+    equipment: Pump P-101 (disconnect DS-101, valves V-11 / V-12)

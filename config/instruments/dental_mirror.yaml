@@ -1,0 +1,18 @@
+id: dental_mirror
+name: Mouth mirror
+aliases: [dental mirror, mirror]
+family: examination
+specialty: [oral_maxillofacial]
+shape: mirror
+length_mm: 150
+width_mm: 22
+visual_cues: Thin handle with a small round, angled mirror head.
+uses:
+  - Indirect vision of areas that cannot be seen directly.
+  - Reflecting light into the mouth.
+  - Retracting the cheek or tongue.
+multi_purpose: Yes - vision, illumination and soft-tissue retraction.
+common_defects: [scratched or cloudy mirror face, loose head]
+look_alikes: []
+source: Demo knowledge base from the project brief. Verify against the manufacturer IFU.
+tip_rule: tip_heavy   # the round head at the tip holds most of the mass

@@ -1,0 +1,15 @@
+id: sponge_forceps
+name: Rampleys Sponge Holder
+aliases:
+- RAMPLEYS SPONGE HOLDER
+family: ringed_clamps
+shape: ringed
+length_mm: 240
+width_mm: 50
+stub: true
+uses: []
+look_alikes: []
+note: 'STUB from a count sheet: identification fields only. Add uses, handling and
+  defects from the manufacturer IFU or teaching material before relying on it.'
+source: https://www.surgicalholdings.co.uk/minor-general-set.html
+size_note: typical catalogue size (unverified; was 150 x 45 placeholder). Measure the real instrument.

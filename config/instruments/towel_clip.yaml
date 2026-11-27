@@ -1,0 +1,17 @@
+id: towel_clip
+name: Backhaus towel clamp
+aliases: [towel clip, towel clamp, backhaus]
+family: clamp
+specialty: [general_surgery]
+shape: clip
+length_mm: 110
+width_mm: 35
+visual_cues: Small ringed clamp with curved, sharply pointed tips that meet.
+uses:
+  - Securing surgical drapes.
+multi_purpose: Sometimes also used to grasp bone or tissue.
+handling_notes:
+  - Pointed tips - handle carefully; store unlocked for sterilization.
+common_defects: [tips not meeting, bent tips, ratchet slipping]
+look_alikes: []
+source: Demo knowledge base from the project brief. Verify against the manufacturer IFU.

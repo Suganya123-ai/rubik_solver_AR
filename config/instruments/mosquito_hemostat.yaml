@@ -1,0 +1,20 @@
+id: mosquito_hemostat
+name: Mosquito hemostat
+aliases: [mosquito, hemostat, halsted mosquito, snap]
+family: clamp
+specialty: [general_surgery, oral_maxillofacial]
+shape: ringed
+length_mm: 125
+width_mm: 40
+visual_cues: Ring handles, ratchet lock, long thin fully-serrated fine jaws. Like a Kelly but smaller.
+uses:
+  - Clamping small vessels.
+  - Holding sutures.
+  - Grasping small fragments; in oral surgery, tooth/root fragments and debris.
+multi_purpose: Yes - clamping small vessels, holding sutures, grasping small tissue or fragments.
+handling_notes:
+  - Store with the ratchet open (unlocked) for sterilization.
+common_defects: [misaligned jaws, ratchet slipping, worn serrations]
+look_alikes: [kelly_hemostat, needle_holder]
+distinguishing: Smaller than a Kelly with serrations along the full jaw; a needle holder has short, thick, cross-hatched jaws.
+source: Demo knowledge base from the project brief. Verify against the manufacturer IFU.

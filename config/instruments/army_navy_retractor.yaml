@@ -1,0 +1,16 @@
+id: army_navy_retractor
+name: Army-Navy retractor
+aliases: [army navy, US army retractor]
+family: retractor
+specialty: [general_surgery]
+shape: double_blade
+length_mm: 215
+width_mm: 25
+visual_cues: Flat double-ended handle with an L-shaped blade at each end (different sizes).
+uses:
+  - Retracting superficial tissue and wound edges.
+multi_purpose: Double-ended, so one instrument gives two blade sizes.
+common_defects: [bent blades, rough edges]
+look_alikes: []
+source: Demo knowledge base from the project brief. Verify against the manufacturer IFU.
+tip_rule: symmetric   # double-ended: only the axis matters

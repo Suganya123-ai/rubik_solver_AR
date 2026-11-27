@@ -1,0 +1,15 @@
+id: diathermy_dissecting_forceps
+name: Diathermy Dissecting Forceps
+aliases:
+- DIATHERMY DISSECTING FORCEPS
+family: thumb_forceps
+shape: forceps
+length_mm: 180
+width_mm: 14
+stub: true
+uses: []
+look_alikes: []
+note: 'STUB from a count sheet: identification fields only. Add uses, handling and
+  defects from the manufacturer IFU or teaching material before relying on it.'
+source: https://www.surgicalholdings.co.uk/minor-general-set.html
+size_note: typical catalogue size (unverified; was 160 x 14 placeholder). Measure the real instrument.

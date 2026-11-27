@@ -1,0 +1,17 @@
+id: minnesota_retractor
+name: Minnesota retractor
+aliases: [minnesota, cheek retractor]
+family: retractor
+specialty: [oral_maxillofacial]
+shape: double_blade
+length_mm: 150
+width_mm: 25
+visual_cues: Flat instrument with offset, curved blade ends.
+uses:
+  - Retracting the cheek, lip and mucoperiosteal flap.
+  - Shielding the tongue and soft tissue while drilling.
+multi_purpose: Yes - retraction and soft-tissue protection.
+common_defects: [bent blade, rough edges]
+look_alikes: []
+source: Demo knowledge base from the project brief. Verify against the manufacturer IFU.
+tip_rule: symmetric   # double-ended: only the axis matters

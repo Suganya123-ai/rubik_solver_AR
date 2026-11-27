@@ -1,0 +1,18 @@
+name: Oral Surgery Tray
+specialty: oral_maxillofacial
+size_mm: [420, 280]   # x to the right, y down (top of tray = y 0)
+
+zones:                # rect: [x, y, w, h] in tray millimetres
+  examination: {label: A, name: Examination,       rect: [0,   0, 100, 280], color: "#4aa3ff"}
+  grasping:    {label: B, name: Grasping,          rect: [100, 0, 120, 280], color: "#a78bfa"}
+  retraction:  {label: C, name: Retraction/Access, rect: [220, 0, 130, 280], color: "#22d3ee"}
+  sharps:      {label: D, name: Sharps,            rect: [350, 0, 70,  280], color: "#ff6b6b"}
+
+slots:
+  - {id: A1, instrument: dental_mirror,       zone: examination, center_mm: [30,  140], angle_deg: 90, order: 1}
+  - {id: A2, instrument: explorer,            zone: examination, center_mm: [70,  140], angle_deg: 90, order: 2}
+  - {id: B1, instrument: mosquito_hemostat,   zone: grasping,    center_mm: [135, 140], angle_deg: 90, order: 3}
+  - {id: B2, instrument: needle_holder,       zone: grasping,    center_mm: [185, 140], angle_deg: 90, order: 4}
+  - {id: C1, instrument: minnesota_retractor, zone: retraction,  center_mm: [255, 140], angle_deg: 90, order: 5}
+  - {id: C2, instrument: periosteal_elevator, zone: retraction,  center_mm: [315, 140], angle_deg: 90, order: 6}
+  - {id: D1, instrument: scalpel_handle_3,    zone: sharps,      center_mm: [385, 140], angle_deg: 90, order: 7}

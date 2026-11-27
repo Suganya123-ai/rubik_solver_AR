@@ -1,0 +1,21 @@
+# MOCK case schedule (fictional). Real deployments would read the hospital's scheduling system.
+cases:
+  "4471":
+    procedure: Open inguinal hernia repair
+    room: OR 3
+    start: "08:00"
+    surgeon: Dr. A. Rivera (fictional)
+    trays: [basic_general_surgery]
+    notes: Surgeon prefers curved Mayo scissors.
+  "4472":
+    procedure: Surgical extraction, lower third molar
+    room: Oral Surgery Suite 1
+    start: "09:30"
+    surgeon: Dr. K. Osei (fictional)
+    trays: [oral_surgery]
+  "4473":
+    procedure: Excision of soft-tissue lesion
+    room: OR 5
+    start: "11:00"
+    surgeon: Dr. M. Chen (fictional)
+    trays: [basic_general_surgery]

@@ -1,0 +1,448 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+  \setmainfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\fi
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+
+\definecolor{ink}{HTML}{1B2430}
+\definecolor{accent}{HTML}{1F5FA8}
+\definecolor{soft}{HTML}{EAF1FA}
+\definecolor{note}{HTML}{F6F6F2}
+\definecolor{warn}{HTML}{9A3412}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{nosep,leftmargin=1.2em,itemsep=2pt}
+\titleformat{\section}{\Large\bfseries\color{accent}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries}{}{0pt}{}
+
+\newcommand{\slidehead}[3]{% number, headline, minutes
+  \clearpage
+  \begin{tcolorbox}[colback=accent,colframe=accent,coltext=white,boxrule=0pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt]
+  {\small SLIDE #1 \hfill about #3 min}\\[2pt]
+  {\Large\bfseries #2}
+  \end{tcolorbox}}
+\newtcolorbox{onslide}{colback=soft,colframe=soft,boxrule=0pt,arc=2pt,title={\bfseries On the slide},coltitle=accent,attach title to upper={\par\smallskip},left=8pt,right=8pt}
+\newtcolorbox{say}{colback=note,colframe=note,boxrule=0pt,arc=2pt,title={\bfseries Say (speaker notes)},coltitle=ink,attach title to upper={\par\smallskip},left=8pt,right=8pt}
+\newcommand{\visual}[1]{\textbf{Visual:} #1\par}
+\newcommand{\source}[1]{{\small\textbf{Source:} #1}\par}
+\newcommand{\careful}[1]{{\small\color{warn}\textbf{Careful:} #1}\par}
+
+\begin{document}
+
+% ---------------------------------------------------------------- cover
+\thispagestyle{empty}
+\vspace*{2cm}
+{\color{accent}\rule{\linewidth}{2pt}}\\[8pt]
+{\Huge\bfseries Slide Kit}\\[6pt]
+{\LARGE One AR Copilot, Many Hands-On Tasks:\\ From Puzzles to Surgical Trays}\\[10pt]
+{\large Everything needed to build the presentation on SPD Copilot}\\[4pt]
+{\color{accent}\rule{\linewidth}{2pt}}
+
+\vspace{1cm}
+\begin{tcolorbox}[colback=soft,colframe=soft,arc=2pt]
+\textbf{The story in one paragraph.} Surgical trays are still assembled by hand from paper count sheets, and a missing instrument stops an operation while someone fetches it. I first built a Rubik's cube tutor that ran on XREAL AR glasses: its camera watched the cube, and it guided each move with arrows and caught mistakes. The same loop, applied to the sterile processing bench, became SPD Copilot. It sees the tray through the camera on the glasses, recognizes the instrument in the technician's hand, shows where it goes, and moves on only when it is in place. One bench costs about \$2,450 in hardware; one delayed surgery costs about \$370 in operating room time, so a bench pays for itself after about seven avoided delays.
+\end{tcolorbox}
+
+\vspace{4pt}
+\textbf{Three numbers to remember}
+\begin{itemize}
+\item \textbf{26\%} of 562 observed operations had at least one instrument error; delays averaged \textbf{10 minutes}.
+\item \textbf{\$370} of operating room time is lost per delayed case (10.16 min $\times$ \$36.5 per min).
+\item \textbf{\$2,450} of hardware per bench, so it pays back after \textbf{about 7} avoided delays.
+\end{itemize}
+
+\vspace{4pt}
+\textbf{How to use this kit.} Each slide has its own page: the headline (write it as the point, not the topic), what goes on the slide, the picture to use (all files are in the \texttt{figures} folder next to this kit), what to say, and where each number comes from. Keep slides light: one picture and three or four short lines. The detail belongs in what you say. Total talk: about 20 minutes plus questions.
+
+\vfill
+{\small Prepared 26 November 2026. Research prototype, not a medical device. Numbers marked \emph{measured} come from the system; \emph{published} from the cited studies; \emph{estimate} or \emph{scenario} are calculations whose assumptions are stated.}
+
+% ---------------------------------------------------------------- outline
+\clearpage
+\section*{Talk outline (about 20 minutes)}
+\begin{center}
+\begin{tabular}{r l l r}
+\toprule
+\# & Slide headline & Picture & Min \\
+\midrule
+1 & One AR copilot, many hands-on tasks & title & 0.5 \\
+2 & A missing instrument stops the operation & big numbers & 2 \\
+3 & The error happens at one bench, at one moment & simple sketch & 1 \\
+4 & It started with a Rubik's cube & \texttt{cube\_moves.jpg} & 1.5 \\
+5 & It ran on the glasses' own camera & \texttt{cube.png} & 1 \\
+6 & One loop: see, know the goal, guide, check, recover & loop diagram & 1 \\
+7 & SPD Copilot shows where the instrument in your hand goes & \texttt{hud.png} & 2 \\
+8 & How it works & \texttt{architecture.pdf} & 1.5 \\
+9 & The guide waits until the instrument is really placed & \texttt{handlock.pdf} & 1.5 \\
+10 & It recognizes instruments even in blurry, dark frames & \texttt{robustness.pdf} & 1.5 \\
+11 & It helps while the work is done, not after & comparison table & 1.5 \\
+12 & One bench pays for itself after about seven avoided delays & cost table & 2 \\
+13 & Any task with a known layout and visual mistakes & use-case grid & 1 \\
+14 & A test kit anyone can print & \texttt{printed.pdf} & 0.5 \\
+15 & What is proven, and what comes next & checklist & 1 \\
+16 & What I am looking for & contact & 0.5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Title options} (pick one): \emph{One AR Copilot, Many Hands-On Tasks: From Puzzles to Surgical Trays} (the session title agreed earlier) · \emph{From a Rubik's Cube Tutor to the Sterile Processing Bench} (the paper's title) · \emph{See It, Place It, Check It: AR-Guided Surgical Tray Assembly}.
+
+\textbf{Short overview for a programme} (2--3 lines): \emph{I present an AR copilot that watches hands-on work through the camera on a pair of AR glasses and guides the user one step at a time. It began as a Rubik's cube tutor; its main use case guides sterile processing technicians as they assemble surgical trays, recognizing the instrument in their hand and showing where it goes. The same approach applies to assembly, maintenance, laboratory work and training.}
+
+% ---------------------------------------------------------------- slides
+\slidehead{1}{One AR copilot, many hands-on tasks}{0.5}
+\begin{onslide}
+\textbf{One AR Copilot, Many Hands-On Tasks: From Puzzles to Surgical Trays}\\
+Your name · institution · date\\
+Small line: \emph{Research prototype, not a medical device}
+\end{onslide}
+\visual{a clean title slide; optionally a small crop of \texttt{cube\_moves.jpg} on one side and \texttt{hud.png} on the other, to preview the journey.}
+\begin{say}
+Today I'll show how a Rubik's cube tutor I built on AR glasses turned into an assistant for one of the most error-prone jobs in a hospital: assembling surgical instrument trays.
+\end{say}
+
+\slidehead{2}{A missing instrument stops the operation}{2}
+\begin{onslide}
+\begin{itemize}
+\item \textbf{26\%} of 562 observed operations had at least one instrument error
+\item \textbf{144 of 236} errors were missing instruments
+\item Delays averaged \textbf{10 minutes} per case
+\item Most tray defects start \textbf{during assembly}
+\end{itemize}
+\end{onslide}
+\visual{three or four big numbers, nothing else. A photo of a real instrument tray helps if you have one you are allowed to use.}
+\begin{say}
+A team at a U.S. children's hospital watched 562 operations for seven weeks. In about one in four, something was wrong with the instruments, and most of the time it was simply a missing instrument. On average, those delays cost ten minutes. A second study at a 700-bed hospital looked at 3,900 tray defects over 18 months and found most of them were introduced while the tray was being assembled, affecting about 5\% of all cases. So the problem is not rare, and it starts on the assembly bench.
+\end{say}
+\source{published. Nichol \emph{et al.}, BMC Surgery 24:110 (2024): 562 cases, 147 (26\%) with $\geq$1 error, 236 errors, 144 missing instruments, average delay 10.16 min per case, 88.6\% of errors from inspection and identification. Alfred \emph{et al.}, BMJ Quality \& Safety 30(4):271--282 (2021): 3,900 defects, majority in assembly, about 5\% of 41,799 cases, missing instrument the most frequent assembly defect (17.6\%).}
+
+\slidehead{3}{The error happens at one bench, at one moment}{1}
+\begin{onslide}
+\begin{itemize}
+\item Pick up an instrument $\rightarrow$ identify it $\rightarrow$ put it in its place
+\item Done from memory and a paper count sheet
+\item \textbf{88.6\%} of errors come from identifying and checking: visual work
+\end{itemize}
+\end{onslide}
+\visual{a simple left-to-right sketch: hand, instrument, paper sheet, tray. Or a photo of the paper count sheet from the study kit next to the tray mat.}
+\begin{say}
+If you look at where these errors come from, almost nine in ten are about seeing: identifying the right instrument and checking it. It all happens at one bench, at one moment, when an instrument is picked up and put down. And the tool the technician has at that moment is a sheet of paper. That's where I wanted to put help.
+\end{say}
+\source{published. Nichol \emph{et al.} 2024 (88.6\%).}
+
+\slidehead{4}{It started with a Rubik's cube}{1.5}
+\begin{center}\includegraphics[width=\linewidth]{figures/cube_moves.jpg}\end{center}
+\begin{onslide}
+\begin{itemize}
+\item Scans the cube, solves it, guides \textbf{one move at a time}
+\item Green arrow on the real cube, 3D cube shows the same move
+\item Watches each turn; a wrong turn gets an ``undo'' instead of a restart
+\end{itemize}
+\end{onslide}
+\visual{\texttt{cube\_moves.jpg} (three moments of a real 16-move solve). Even better: play 10--15 seconds of the screen recording of 12 October 2026 (\texttt{Desktop/rubiks/Screen Recording 2026-10-12 at 3.50.05 PM.mov}); crop it so your face is not shown if you prefer.}
+\begin{say}
+This project didn't start in a hospital. In October I built a tutor for the Rubik's cube. It reads the cube, solves it, and then guides you one move at a time: a green arrow on the real cube, a 3D cube showing the same turn, and a check that you actually did it. If you turn the wrong side, it doesn't start over; it shows you how to undo the mistake.
+\end{say}
+\careful{do not use the Gemini-generated video in the same folder; it is AI-made, not the real system.}
+
+\slidehead{5}{It ran on the glasses' own camera}{1}
+\begin{center}\includegraphics[width=0.85\linewidth]{figures/cube.png}\end{center}
+\begin{onslide}
+\begin{itemize}
+\item XREAL glasses + clip-on \textbf{XREAL Eye} camera + \textbf{Beam Pro}
+\item Ran fully on the Beam Pro at \textbf{8--11 frames per second}
+\item Voice questions answered by a language model; also a Pyraminx tutor
+\end{itemize}
+\end{onslide}
+\visual{\texttt{cube.png}: what the glasses' camera saw during a scan, with the cube corners the tutor detected.}
+\begin{say}
+The tutor ran on XREAL AR glasses. The small Eye camera that clips onto them looked at the cube in my hands. That camera isn't available as a normal webcam, so I found a way to read it through the Beam Pro, the little Android computer that drives the glasses, and eventually the whole tutor ran on the Beam Pro by itself. I added voice questions, and a second puzzle, the Pyraminx.
+\end{say}
+\source{measured on the cube project, October 2026.}
+
+\slidehead{6}{One loop: see, know the goal, guide, check, recover}{1}
+\begin{center}
+\begin{tikzpicture}[node distance=1.2cm and 1.6cm, box/.style={draw=accent, fill=soft, rounded corners=3pt, minimum width=3.1cm, minimum height=0.9cm, align=center, font=\bfseries}, ar/.style={-{Stealth[length=3mm]}, thick, accent}]
+\node[box] (see) {See the object};
+\node[box, right=of see] (goal) {Know the goal};
+\node[box, below right=1.0cm and -0.6cm of goal] (show) {Show one step};
+\node[box, below left=1.0cm and -0.6cm of see] (rec) {Recover from\\mistakes};
+\node[box, below=2.2cm of see, xshift=2.35cm] (check) {Check it was done};
+\draw[ar] (see) -- (goal);
+\draw[ar] (goal) -- (show);
+\draw[ar] (show) -- (check);
+\draw[ar] (check) -- (rec);
+\draw[ar] (rec) -- (see);
+\end{tikzpicture}
+\end{center}
+\begin{onslide}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+& \textbf{Rubik's cube} & \textbf{Surgical tray} \\
+\midrule
+Goal & solved cube & count sheet and layout \\
+Step & next move & next instrument and its slot \\
+Check & the turn was made & instrument resting in its slot \\
+Mistake & undo the wrong turn & one spoken correction \\
+\bottomrule
+\end{tabular}
+\end{onslide}
+\begin{say}
+What I had really built was a loop for physical tasks: see the object, know what finished looks like, show one step, check it, and recover from mistakes. A cube is the perfect test bed because the goal is exact and every mistake is visible. Then I looked for a real job with the same shape and a real cost when it goes wrong. Tray assembly fits: the count sheet defines the finished tray as exactly as a solved cube.
+\end{say}
+
+\slidehead{7}{SPD Copilot shows where the instrument in your hand goes}{2}
+\begin{center}\includegraphics[width=\linewidth]{figures/hud.png}\end{center}
+\begin{onslide}
+\begin{itemize}
+\item Finds the tray mat automatically, no markers
+\item Recognizes every instrument, \textbf{including the one in your hand}
+\item One instruction at a time: slot, arrow, spoken hint
+\item Moves on only when the instrument is put down in the right place
+\end{itemize}
+\end{onslide}
+\visual{\texttt{hud.png}: left, the laptop view while the user carries the Metzenbaum scissors; right, the same guidance as the glasses draw it (black is see-through). A short live demo or video is the strongest option here.}
+\begin{say}
+Here it is on the tray. The technician just works. The camera finds the tray and recognizes each instrument, including the one in their hand. The glasses show one thing: where this instrument goes, with an arrow and a short spoken hint like ``tips up, top-right corner''. If it's put down in the wrong place, it says so once. It moves to the next instrument only when this one is really in place.
+\end{say}
+\careful{this picture was recorded with an overhead camera during development, using true-size paper instruments. Say so if asked.}
+
+\slidehead{8}{How it works}{1.5}
+\begin{center}\includegraphics[width=0.62\linewidth]{figures/architecture.pdf}\end{center}
+\begin{onslide}
+\begin{itemize}
+\item Camera on the glasses $\rightarrow$ Beam Pro $\rightarrow$ laptop
+\item Tray found by matching the printed mat; instruments by a trained network; hands tracked
+\item About \textbf{10 frames per second} (97 ms per frame) on a laptop
+\end{itemize}
+\end{onslide}
+\begin{say}
+Under the hood: the glasses' camera streams to a laptop through the Beam Pro. The laptop finds the tray by matching the printed mat, so no markers are needed. A trained network outlines and names each instrument, and hand tracking runs alongside. Everything runs at about ten frames per second on an ordinary laptop. Trays are just data files, so adding a tray means writing a count sheet, not new code.
+\end{say}
+\source{measured, 26 November 2026, Apple M1 Pro: whole pipeline 97 ms, detection 85 ms, hand tracking 33 ms (in parallel).}
+
+\slidehead{9}{The guide waits until the instrument is really placed}{1.5}
+\begin{center}\includegraphics[width=0.6\linewidth]{figures/handlock.pdf}\end{center}
+\begin{onslide}
+\begin{itemize}
+\item First version skipped ahead as soon as an instrument was lifted
+\item Fix: lock onto the instrument in the hand
+\item Step completes only when it rests in its slot, hand off, for 0.8 s
+\end{itemize}
+\end{onslide}
+\begin{say}
+This was the most important lesson. The first live test was frustrating: the moment I picked up an instrument, the guide jumped to the next one. The detector renamed paper instruments when they were tilted, and the tracker kept changing their IDs. So the system now locks onto whatever is in your hand: its name and target slot are frozen while you carry it, and the step only completes when it's resting in the slot and your hand has let go. In a replay of a recorded session, the guide never stepped backwards.
+\end{say}
+
+\slidehead{10}{It recognizes instruments even in blurry, dark frames}{1.5}
+\begin{center}\includegraphics[width=0.6\linewidth]{figures/robustness.pdf}\end{center}
+\begin{onslide}
+\begin{itemize}
+\item \textbf{227 of 231} instruments found in frames it never saw; \textbf{all 227} named correctly
+\item Motion blur: \textbf{0.49 $\rightarrow$ 0.995} (detection score)
+\item Tray overlay stays within \textbf{1.4 pixels} (about 1 mm)
+\end{itemize}
+\end{onslide}
+\begin{say}
+Head-worn cameras give blurry, dark pictures, so I trained on degraded images and combined models, and I only accepted a new model if it passed a rule I wrote down before seeing its results. On a recording it had never seen, it found 227 of 231 instruments and named every one correctly. On motion-blurred frames, the score went from 0.49 to 0.995.
+\end{say}
+\source{measured, 26 November 2026. Fresh clip: 20 frames, 231 instruments, mask IoU $\geq$ 0.5, no false alarms. Mask mAP50: clean 0.888, fresh 0.995, fresh motion-blurred 0.995 (was 0.486), hand-held 0.893.}
+\careful{these results are on paper stand-ins, not steel instruments.}
+
+\slidehead{11}{It helps while the work is done, not after}{1.5}
+\begin{onslide}
+\begin{tabular}{@{}l c c l l@{}}
+\toprule
+\textbf{Approach} & \textbf{Guides?} & \textbf{Sees hand?} & \textbf{Install} & \textbf{Price} \\
+\midrule
+Paper count sheet & no & no & none & paper \\
+Barcode / RFID tracking & no & no & tags, scanners & by quote \\
+Inspection station & no & no & fixed station & by quote \\
+Tray-packing robot & -- & -- & robot cell & research \\
+\textbf{SPD Copilot} & \textbf{yes} & \textbf{yes} & \textbf{none} & \textbf{$\approx$\$2,450 / bench} \\
+\bottomrule
+\end{tabular}
+\end{onslide}
+\begin{say}
+Hospitals have other tools. Tracking systems record what's in a tray but don't tell you where an instrument goes while you build it. Inspection stations check a finished tray, so the error is already made. Robots and counting cameras are promising but still in research. This acts at the moment the error happens, it needs no tags and no fixed station, and it's built from consumer hardware.
+\end{say}
+\source{published for the research systems: Sankaranarayanan \emph{et al.}, arXiv:2602.01679 (2026, tray-packing robot); Deol \emph{et al.}, Patient Safety in Surgery 18:24 (2024, instrument counting); Li \emph{et al.}, arXiv:2606.04992 (2026): AR guidance made 29 scrub nurses 21.3\% (4.76 min) faster than a paper manual, using several calibrated cameras.}
+\careful{no public prices exist for commercial tracking or inspection systems; they are sold by quote. Do not invent a price. If a hospital shares a quote, compare it directly.}
+
+\slidehead{12}{One bench pays for itself after about seven avoided delays}{2}
+\begin{onslide}
+\begin{minipage}[t]{0.47\linewidth}
+\textbf{One bench}\\[2pt]
+\begin{tabular}{@{}l r@{}}
+XREAL One Pro glasses & \$649 \\
+XREAL Beam Pro & \$199 \\
+XREAL Eye camera & \$99 \\
+Laptop (estimate) & \$1,500 \\
+\midrule
+\textbf{Total} & \textbf{$\approx$\$2,450} \\
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\textbf{One delayed case}\\[2pt]
+10.16 min $\times$ \$36.5/min $\approx$ \textbf{\$370}\\[6pt]
+\textbf{Break-even:} \$2,450 / \$370 $\approx$ \textbf{6.6 delays}\\[6pt]
+\textbf{Ten benches (\$24,500):}\\
+prevent 5\% of defects $\rightarrow$ payback 11 months\\
+10\% $\rightarrow$ 6 months · 25\% $\rightarrow$ 2.3 months
+\end{minipage}
+\end{onslide}
+\begin{say}
+The hardware for one bench is consumer electronics, about \$2,450 including a laptop. A delayed operation costs about \$370 in operating room time alone, before overtime or rescheduling. So one bench pays for itself after about seven avoided delays. For a large hospital with ten benches, even preventing one in twenty defects pays back within a year. I don't yet know the real prevention rate; that's exactly what the pilot study measures.
+\end{say}
+\source{published: operating room cost \$36--37/min (Childers \& Maggard-Gibbons, JAMA Surgery 2018, California FY2014 data, so today's cost is higher); delay 10.16 min (Nichol \emph{et al.} 2024); hospital volume 41,799 cases in 18 months and 5\% affected (Alfred \emph{et al.} 2021). Prices: XREAL press release, 18 June 2025 (One Pro \$649, Eye \$99); Beam Pro \$199 from XREAL's store listing (check before presenting). Laptop: estimate. Payback rows: scenario, 1,393 affected cases a year $\times$ \$370.}
+\careful{present the payback table as scenarios, not savings already achieved. The hospital-level figure (about \$516,000 a year in OR time at the studied hospital) combines two studies; call it an order of magnitude.}
+
+\slidehead{13}{Any task with a known layout and visual mistakes}{1}
+\begin{onslide}
+\begin{tabular}{@{}p{0.47\linewidth} p{0.47\linewidth}@{}}
+\textbf{Other medical kits}: dental, oral surgery and veterinary trays; orthopedic loaner sets; crash carts and anesthesia carts &
+\textbf{Maintenance and safety}: aircraft tool control (shadow boards), lockout/tagout, equipment checklists \\[6pt]
+\textbf{Manufacturing and logistics}: kitting, small-batch assembly, packing against a pick list &
+\textbf{Labs and training}: bench protocols, kit preparation, teaching hands-on skills \\
+\end{tabular}
+\end{onslide}
+\begin{say}
+Nothing in the core is specific to surgery. It already runs the Rubik's cube, the Pyraminx, an eight-step lockout/tagout procedure for isolating a pump before maintenance, and four surgical trays, including a 127-instrument organ procurement set built straight from a published count sheet. Anywhere the finished layout is known and mistakes are visual, the same loop applies.
+\end{say}
+\careful{only the cube, Pyraminx, lockout/tagout and the trays actually run today; the others are possibilities.}
+
+\slidehead{14}{A test kit anyone can print}{0.5}
+\begin{center}\includegraphics[width=0.62\linewidth]{figures/printed.pdf}\end{center}
+\begin{onslide}
+\begin{itemize}
+\item True-size paper instruments and tray mat (4 trays, 46 instruments)
+\item Working 3D-printed instruments: hinges, ratchets that click, scissors that shear
+\item 11 models, 24 parts, about 132 g of PLA, 10 M3 screws
+\end{itemize}
+\end{onslide}
+\begin{say}
+Real steel instruments weren't available in time, so I built a test kit: true-size printed instruments and a tray mat, and then working 3D-printed instruments with real hinges and ratchets. Anyone can reproduce the study for the cost of some paper and filament.
+\end{say}
+\careful{the 3D-printed mechanisms were checked in simulation; say ``being printed'' or report how the first print worked.}
+
+\slidehead{15}{What is proven, and what comes next}{1}
+\begin{onslide}
+\textbf{Done}
+\begin{itemize}
+\item Guidance, hand lock, tray finding: working, about 10 frames per second
+\item Recognition: 227/231 found, all named right, robust to blur
+\item Glasses camera route proven by the cube tutor
+\end{itemize}
+\textbf{Next}
+\begin{itemize}
+\item Run the tray system on the glasses' camera and record training data
+\item Pilot study: paper count sheet vs AR (time, errors, workload)
+\item Steel instruments and sterile processing staff; a hospital pilot
+\end{itemize}
+\end{onslide}
+\begin{say}
+To be clear about where this stands: it's a research prototype. The guidance and recognition work and are measured, on paper and printed stand-ins. The next steps are running the tray version on the glasses' own camera, a pilot study comparing it with the paper count sheet, and then real steel instruments with sterile processing staff.
+\end{say}
+
+\slidehead{16}{What I am looking for}{0.5}
+\begin{onslide}
+\begin{itemize}
+\item A sterile processing department to pilot with
+\item Volunteers for the pilot study (about 25 minutes each)
+\item Feedback from technicians and educators
+\end{itemize}
+Your name · email · ``Research prototype, not a medical device''
+\end{onslide}
+\begin{say}
+If you work in sterile processing or know someone who does, I'd love to talk: a pilot site, volunteers for the study, or simply feedback from people who build trays every day. Thank you.
+\end{say}
+
+% ---------------------------------------------------------------- appendices
+\clearpage
+\section*{A. Fact sheet: every number and its source}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.48\linewidth} >{\raggedright\arraybackslash}p{0.13\linewidth} >{\raggedright\arraybackslash}p{0.31\linewidth}}
+\toprule
+\textbf{Fact} & \textbf{Type} & \textbf{Source} \\
+\midrule
+562 operations observed over 7 weeks; 147 (26\%) with at least one instrument error; 236 errors; 144 missing instruments; average delay 10.16 min per case; 88.6\% of errors from inspection and identification & published & Nichol \emph{et al.}, BMC Surg. 24:110 (2024) \\
+3,900 tray defects over 18 months at a 700-bed hospital; most in assembly; about 5\% of 41,799 cases; missing instrument most frequent assembly defect (17.6\%) & published & Alfred \emph{et al.}, BMJ Qual. Saf. 30(4):271--282 (2021) \\
+Operating room time \$36--37 per minute (California, FY2014) & published & Childers \& Maggard-Gibbons, JAMA Surg. 153(4) (2018) \\
+AR guidance 21.3\% (4.76 min) faster than a paper manual, 29 scrub nurses, multi-camera & published & Li \emph{et al.}, arXiv:2606.04992 (2026) \\
+Tray-packing robot, 31 instrument types, 6,975 images & published & Sankaranarayanan \emph{et al.}, arXiv:2602.01679 (2026) \\
+Instrument counting, 11 types, 98.5\% precision, 99.9\% recall & published & Deol \emph{et al.}, Patient Saf. Surg. 18:24 (2024) \\
+XREAL One Pro \$649; XREAL Eye \$99 & published & XREAL press release, 18 June 2025 \\
+XREAL Beam Pro \$199 & listing & XREAL US store (check before presenting) \\
+\$2,450 per bench (incl. \$1,500 laptop) & estimate & this project \\
+\$370 per delayed case; break-even 6.6 delays & calculation & from the rows above \\
+Payback 11 / 6 / 2.3 months for ten benches & scenario & 1,393 affected cases a year \\
+227 of 231 instruments found, all named right, 0 false alarms (fresh clip) & measured & this project, 26 Nov 2026 \\
+Mask mAP50: clean 0.888; fresh 0.995; fresh motion-blurred 0.995 (from 0.486); hand-held 0.893 & measured & this project \\
+Pipeline 97 ms per frame (about 10 fps); detection 85 ms; hands 33 ms & measured & Apple M1 Pro \\
+Tray overlay median 1.4 px (about 1 mm), 95th percentile 3.3 px & measured & 124-frame session \\
+Guide replay: step never went backwards & measured & 186 s simulated replay \\
+Cube tutor ran on the Beam Pro at 8--11 fps & measured & cube project, Oct 2026 \\
+981 labelled frames kept; 6,535 training images & project & recognition training \\
+Paper kit: 4 trays, 46 instruments; printed kit: 11 models, 24 parts, about 132 g PLA & project & study kit \\
+\bottomrule
+\end{tabular}
+\normalsize
+
+\section*{B. Picture files}
+All files are in the \texttt{figures} folder next to this kit (and in \texttt{SPD\_Copilot\_IEEE\_Paper/figures} on the Desktop).
+\begin{itemize}
+\item \texttt{cube\_moves.jpg}: three moments of the cube tutor guiding a real solve (slide 4)
+\item \texttt{cube.png}: the glasses' camera view of a cube scan (slide 5)
+\item \texttt{hud.png}: SPD Copilot guidance, laptop view and glasses view (slide 7)
+\item \texttt{architecture.pdf}: system diagram (slide 8)
+\item \texttt{handlock.pdf}: how the guide waits for a real placement (slide 9)
+\item \texttt{robustness.pdf}: recognition on clean, blurred and dark frames (slide 10)
+\item \texttt{printed.pdf}: the 3D-printed Kelly hemostat and its ratchet (slide 14)
+\item Video: \texttt{Desktop/rubiks/Screen Recording 2026-10-12 at 3.50.05 PM.mov} (cube tutor in action, about 4 minutes)
+\end{itemize}
+
+\section*{C. Questions you may be asked}
+\textbf{Why not barcodes or RFID?} They track what is in a tray and where trays are; they do not show the technician where each instrument goes while building it, and they need every instrument tagged or scanned. This can work alongside them.
+
+\textbf{Does it work on real steel instruments?} Not tested yet. All results are on true-size paper and 3D-printed stand-ins. Steel reflects light differently, so it needs its own recordings and training; that is a planned next step.
+
+\textbf{Is it faster than paper?} I don't know yet. The pilot study compares the two on time, errors and workload. A related study with scrub nurses found AR guidance 21.3\% faster than a paper manual, but that was a different task.
+
+\textbf{What does it cost?} About \$2,450 of hardware per bench, or under \$1,000 if a suitable computer is already there. Commercial software licensing is not included.
+
+\textbf{Is it a medical device?} No. It is a research prototype. Any clinical use would need validation and regulatory review.
+
+\textbf{What about privacy?} Sterile processing has no patients in view. Evidence photos blur faces, and recording only happens with consent.
+
+\textbf{What if the internet goes down?} The guidance runs on the laptop at the bench. Only spoken questions use a language model, and they fall back to built-in answers offline.
+
+\textbf{How do you add a new tray?} Write its count sheet and layout as a data file; a 127-instrument set was built straight from a published count sheet. New instrument types need recordings so the recognizer can learn them.
+
+\textbf{Can technicians wear glasses all shift?} Unknown; the pilot asks about comfort. Hygiene rules for wearing glasses in the assembly area need to be confirmed with the hospital.
+
+\section*{D. Wording to use and to avoid}
+\begin{itemize}
+\item Say ``\textbf{one of the first} AR systems to guide surgical tray assembly in real time'', not ``the first''.
+\item Say ``\textbf{pays for itself after about seven avoided delays}'', not ``saves \$X'' (savings are not measured yet).
+\item Say ``\textbf{tested on true-size paper and printed instruments}'', not ``works on surgical instruments''.
+\item Say ``\textbf{research prototype}'', never ``clinically validated''.
+\item The damage check and open/closed check exist but are early-stage and steel-only; leave them out or call them ``in development''.
+\item Don't show the Gemini-generated video or any screenshot containing passwords or keys.
+\end{itemize}
+
+\end{document}

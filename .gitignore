@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.env
+.DS_Store
+
+# session logs, calibration, datasets, model weights
+data/
+weights/
+*.pt
+*.onnx
+*.ts
+
+# training/eval outputs (Ultralytics), build folders
+runs/
+node_modules/
+.kotlin/

@@ -1,0 +1,18 @@
+id: needle_holder
+name: Mayo-Hegar needle holder
+aliases: [needle holder, needle driver, mayo-hegar]
+family: needle_holder
+specialty: [general_surgery, oral_maxillofacial]
+shape: ringed
+length_mm: 150
+width_mm: 45
+visual_cues: Ring handles, ratchet lock, short thick jaws with a cross-hatched grip surface (often tungsten carbide inserts, gold handles).
+uses:
+  - Holding and driving curved suture needles.
+multi_purpose: No - for needles only. It should not be used as a clamp.
+handling_notes:
+  - Store with the ratchet open (unlocked) for sterilization.
+common_defects: [worn cross-hatching (needle slips), cracked carbide inserts, ratchet slipping]
+look_alikes: [kelly_hemostat, mosquito_hemostat]
+distinguishing: Jaws are much shorter and thicker than a hemostat's, with cross-hatching instead of transverse serrations.
+source: Demo knowledge base from the project brief. Verify against the manufacturer IFU.

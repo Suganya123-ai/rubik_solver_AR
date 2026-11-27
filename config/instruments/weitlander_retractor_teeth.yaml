@@ -1,0 +1,15 @@
+id: weitlander_retractor_teeth
+name: Weitlander Retractor 3-4 Teeth
+aliases:
+- WEITLANDER RETRACTOR 3-4 TEETH
+family: retractors_elevators
+shape: double_blade
+length_mm: 160
+width_mm: 60
+stub: true
+uses: []
+look_alikes: []
+note: 'STUB from a count sheet: identification fields only. Add uses, handling and
+  defects from the manufacturer IFU or teaching material before relying on it.'
+source: https://www.surgicalholdings.co.uk/minor-general-set.html
+size_note: typical catalogue size (unverified; was 220 x 30 placeholder). Measure the real instrument.

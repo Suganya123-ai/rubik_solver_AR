@@ -1,0 +1,28 @@
+name: Basic General Surgery Tray
+specialty: general_surgery
+size_mm: [480, 320]   # x to the right, y down (top of tray = y 0)
+
+zones:                # rect: [x, y, w, h] in tray millimetres
+  sharps:     {label: A, name: Sharps,     rect: [0,   0,   60,  160], color: "#ff6b6b"}
+  clamping:   {label: B, name: Clamping,   rect: [0,   160, 400, 160], color: "#4aa3ff"}
+  cutting:    {label: C, name: Cutting,    rect: [60,  0,   120, 160], color: "#ffb020"}
+  grasping:   {label: D, name: Grasping,   rect: [180, 0,   60,  160], color: "#a78bfa"}
+  suturing:   {label: E, name: Suturing,   rect: [240, 0,   70,  160], color: "#34d399"}
+  draping:    {label: F, name: Draping,    rect: [310, 0,   90,  160], color: "#f472b6"}
+  retraction: {label: G, name: Retraction, rect: [400, 0,   80,  320], color: "#22d3ee"}
+
+# One slot per expected instrument. angle_deg 90 = tips pointing toward the top of the tray.
+# order = position in the guided setup sequence (sharps last, for safety).
+slots:
+  - {id: G1, instrument: army_navy_retractor, zone: retraction, center_mm: [440, 160], angle_deg: 90, order: 1}
+  - {id: B1, instrument: kelly_hemostat,      zone: clamping,   center_mm: [60,  240], angle_deg: 90, order: 2}
+  - {id: B2, instrument: kelly_hemostat,      zone: clamping,   center_mm: [140, 240], angle_deg: 90, order: 3}
+  - {id: B3, instrument: mosquito_hemostat,   zone: clamping,   center_mm: [220, 240], angle_deg: 90, order: 4}
+  - {id: B4, instrument: mosquito_hemostat,   zone: clamping,   center_mm: [300, 240], angle_deg: 90, order: 5}
+  - {id: E1, instrument: needle_holder,       zone: suturing,   center_mm: [275, 80],  angle_deg: 90, order: 6}
+  - {id: C1, instrument: mayo_scissors,       zone: cutting,    center_mm: [95,  80],  angle_deg: 90, order: 7}
+  - {id: C2, instrument: metzenbaum_scissors, zone: cutting,    center_mm: [145, 80],  angle_deg: 90, order: 8}
+  - {id: D1, instrument: adson_forceps,       zone: grasping,   center_mm: [210, 80],  angle_deg: 90, order: 9}
+  - {id: F1, instrument: towel_clip,          zone: draping,    center_mm: [333, 80],  angle_deg: 90, order: 10}
+  - {id: F2, instrument: towel_clip,          zone: draping,    center_mm: [377, 80],  angle_deg: 90, order: 11}
+  - {id: A1, instrument: scalpel_handle_3,    zone: sharps,     center_mm: [30,  80],  angle_deg: 90, order: 12}

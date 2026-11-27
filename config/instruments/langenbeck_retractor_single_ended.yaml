@@ -1,0 +1,15 @@
+id: langenbeck_retractor_single_ended
+name: Langenbeck Retractor Single Ended
+aliases:
+- LANGENBECK RETRACTOR SINGLE ENDED
+family: retractors_elevators
+shape: double_blade
+length_mm: 220
+width_mm: 30
+stub: true
+uses: []
+look_alikes: []
+note: 'STUB from a count sheet: identification fields only. Add uses, handling and
+  defects from the manufacturer IFU or teaching material before relying on it.'
+source: https://www.surgicalholdings.co.uk/minor-general-set.html
+size_note: typical catalogue size (unverified; was 220 x 30 placeholder). Measure the real instrument.

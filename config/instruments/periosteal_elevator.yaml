@@ -1,0 +1,18 @@
+id: periosteal_elevator
+name: Molt #9 periosteal elevator
+aliases: [molt 9, periosteal elevator, molt]
+family: elevator
+specialty: [oral_maxillofacial]
+shape: elevator
+length_mm: 175
+width_mm: 15
+visual_cues: Double-ended; one end pointed, the other broad and rounded.
+uses:
+  - Lifting mucoperiosteal flaps.
+  - Light retraction.
+  - Loosening tissue around teeth.
+multi_purpose: Yes - flap elevation, light retraction and loosening tissue.
+common_defects: [dull or chipped working ends, bent tip]
+look_alikes: []
+source: Demo knowledge base from the project brief. Verify against the manufacturer IFU.
+tip_rule: symmetric   # double-ended: only the axis matters

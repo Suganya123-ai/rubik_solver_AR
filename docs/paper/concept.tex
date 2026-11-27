@@ -1,0 +1,243 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{iftex}
+% Times, as in the IEEE template: pdfLaTeX (Overleaf, IEEE PDF eXpress) gets it from IEEEtran itself;
+% XeLaTeX / Tectonic needs the OpenType version.
+\ifXeTeX
+  \usepackage{fontspec}
+  \usepackage{unicode-math}
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+  \setmathfont{texgyretermes-math.otf}
+\else
+  \usepackage{amssymb}
+\fi
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+
+\newcommand{\tbd}[1]{\textcolor{red}{[#1]}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+\title{From a Rubik's Cube Tutor to the Sterile Processing Bench: A Low-Cost AR Copilot for Surgical Tray Assembly}
+
+\author{
+\IEEEauthorblockN{\tbd{Your Name}}
+\IEEEauthorblockA{\tbd{Department, Institution}\\
+\tbd{City, Country}\\
+\tbd{email}}
+}
+
+\maketitle
+
+\begin{abstract}
+A surgical tray that reaches the operating room with an instrument missing stops the operation while someone fetches it. In a seven-week observation of 562 cases at a U.S. children's hospital, 26\% of cases had at least one instrument error, most often a missing instrument, and cases lost about 10 minutes on average to these delays. Trays are still assembled by hand from paper count sheets, and most errors come from the visual work of identifying and checking instruments. We describe SPD Copilot, an augmented reality (AR) assistant that sees the assembly bench through a small camera clipped to the technician's consumer see-through glasses and shows, on the same glasses, where the instrument in their hand belongs; it moves on only when that instrument is in its slot. The system grew out of a Rubik's cube tutor we built first on the same glasses and camera, which used the same loop of seeing an object, knowing its target state, and guiding one physical step at a time. We explain why tray assembly suits this approach, compare it with paper count sheets, tracking systems, inspection stations, and robots, and set out its costs. One bench needs about \$2,450 of hardware, while a single delayed case costs about \$370 in operating room time alone, so a bench pays for itself after about seven avoided delays. We close with other tasks the same platform can support.
+\end{abstract}
+
+\begin{IEEEkeywords}
+augmented reality, sterile processing, surgical instruments, cost analysis, assistive systems, human--computer interaction
+\end{IEEEkeywords}
+
+\section{The Problem}
+
+Every scheduled operation depends on a tray of instruments that a sterile processing technician has assembled earlier in the day. The technician takes the cleaned instruments, identifies each one, checks it, and lays it in its place according to a paper or on-screen count sheet. If an instrument is missing or wrong, nobody finds out until the tray is opened in the operating room. Then the case waits.
+
+This happens often. Nichol \textit{et al.}~\cite{nichol2024} placed observers in seven pediatric operating rooms for seven weeks and recorded 562 cases. In 147 of them (26\%) at least one instrument error occurred, for 236 errors in total. Missing instruments were the largest group (144 errors), and the study reports an average delay of 10.16 minutes per case. Error types that stem from inspection and identification made up 88.6\% of all errors~\cite{nichol2024}. At a 700-bed academic hospital, Alfred \textit{et al.}~\cite{alfred2021} reviewed 3,900 reported tray defects over 18 months. Most arose during assembly, together they affected about 5\% of 41,799 cases, and a missing instrument was again the most frequent assembly defect.
+
+The pattern is consistent. The errors happen at one bench, at one moment (when an instrument is picked up, identified, and put down), and they are visual. The tool the technician has at that moment is usually a sheet of paper. Our aim was to put help at exactly that moment.
+
+\section{Where It Started: A Rubik's Cube Tutor}
+
+The project did not begin in a hospital. In October 2026 we built a live tutor for the Rubik's cube that ran on XREAL AR glasses. The XREAL Eye, a small camera that clips onto the glasses, looked at the cube in the user's hands. Its picture is not available to a computer as an ordinary webcam, so we found a way to read it through the XREAL Beam Pro, the small Android computer that drives the glasses. Fig.~\ref{fig:cube} shows what that camera saw while the tutor scanned a cube. The tutor read the cube's colours from two views, solved it, and then guided the user one move at a time with arrows drawn over the real cube. It watched each turn as it happened. If the user turned the wrong face, it did not simply restart: it showed how to undo the mistake and carried on. Hand tracking let it follow the cube whether it was held by a corner, an edge, or a face. Fig.~\ref{fig:moves} shows the tutor guiding a solve.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/cube_moves.jpg}
+\caption{The Rubik's cube tutor guiding a solve (screen recording of 12 October 2026, laptop view). (a)~Move 1 of 16: a green arrow on the real cube shows the turn (``Turn the red side, facing you''), the 3D cube beside it, oriented as the user sees the cube, shows the same move, and the tracked hands are drawn in cyan. (b)~After a correct turn the tutor confirms it and gives move 4 (``Turn the blue side, on your left''). (c)~Move 11, a half turn of the bottom layer, outlined on the real cube and on the 3D model. The same guidance ran on the XREAL glasses.}
+\label{fig:moves}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/cube.png}
+\caption{The Rubik's cube tutor as the XREAL Eye camera on the glasses saw it (13 October 2026): the two views of one scan, with the seven cube corners the tutor detected (yellow) and the $3\times3$ sticker grids they define (cyan), from which it read the colours. Drawn from the tutor's saved scan.}
+\label{fig:cube}
+\end{figure}
+
+The very first version ran on a laptop webcam, but the tutor moved to the glasses' camera as soon as we could read it, first streaming frames to a laptop and then running entirely on the Beam Pro at 8--11 frames per second. A voice interface and a language model let users ask why a move was needed, and the same approach was extended to a second puzzle, the Pyraminx, with its own solver.
+
+What we had built, without planning to, was a general loop for physical tasks: see an object, know what it should look like when finished, show one step, check that the step was done, and recover when it was not. A Rubik's cube is a convenient test bed for that loop because its target state is exact and every mistake is visible. We then looked for a real task with the same structure and a real cost when it goes wrong, and sterile processing fit.
+
+\section{From Cube to Tray}
+
+Table~\ref{tab:map} shows how each part of the cube tutor carried over. The overall loop stayed the same; what changed was what the camera had to recognize and how strict the checks had to be.
+
+\begin{table}[t]
+\caption{How the Cube Tutor Became a Tray Assistant}
+\label{tab:map}
+\centering
+\begin{tabular}{L{1.45cm}L{2.9cm}L{3.2cm}}
+\hline
+\textbf{Step} & \textbf{Rubik's cube tutor} & \textbf{SPD Copilot} \\
+\hline
+Find the object & cube detector & printed tray mat, found without markers \\
+Read its state & sticker colours & each instrument, its position and angle \\
+Target & solved cube & count sheet and slot layout \\
+Next step & next move from the solver & next empty slot, in order \\
+Show it & arrows on the cube & slot highlight and arrow from the instrument in hand \\
+Check it & tracks the turn & instrument resting in its slot, within 30~mm and 20$^\circ$ \\
+Mistakes & ``undo'' guidance & one spoken correction; step does not advance \\
+Hands & follows a cube held any way & locks onto the instrument being carried \\
+Voice & coach explains moves & answers cite the instructions for use \\
+Camera & XREAL Eye on the glasses, via the Beam Pro & same camera, same route \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/hud.png}
+\caption{SPD Copilot on a session recorded during development with an overhead camera and true-size paper instruments. Left: the laptop view while the user carries the Metzenbaum scissors; their slot is highlighted, an arrow leads to it, and the bottom line gives the remaining offset. Right: the same guidance as the glasses draw it; black is transparent on the see-through lenses.}
+\label{fig:hud}
+\end{figure*}
+
+In practice the technician works as usual, wearing the glasses. The XREAL Eye, a small camera that clips onto them, sees what the technician sees, and the Beam Pro streams its frames to a laptop, exactly as it did for the cube tutor. The laptop finds the tray mat and recognizes every instrument on it, including the one in the technician's hand. The glasses show only one thing at a time: where this instrument goes, with an arrow to its slot and a short spoken line such as ``tips up, top-right corner.'' The step completes only when the instrument has been put down in the right place and the hand has left it; a wrong placement gets a single correction (Fig.~\ref{fig:hud}). Instruments that do not belong on the tray are flagged, and at the end the system checks the whole tray before the technician signs it off.
+
+Tray assembly suits this approach for four reasons. First, the target is fully specified: a count sheet and a layout define the finished tray as precisely as a solved cube. Second, the errors that matter are visual and occur at one bench, in a sequence, which is exactly where a camera and a display can help. Third, the current aid is paper, so there is no expensive incumbent to replace. Fourth, the cost of a mistake is easy to measure in operating room minutes.
+
+\section{Why This Approach}
+
+Hospitals already have other ways to fight tray errors. Table~\ref{tab:compare} compares them with the approach taken here. Barcode and RFID systems track instruments and trays through reprocessing, but they work by scanning or tagging and do not show the technician where an instrument goes while the tray is being built. Inspection stations check a tray once it is finished, so they catch errors after the work is done and send the tray back for rework. Robots that pack trays~\cite{sankaranarayanan2026} and camera systems that count instruments~\cite{deol2024} are promising, but robots need a dedicated cell and both are still at the research stage. AR has already shortened instrument handling and assembly tasks for scrub nurses by 21.3\% against a paper manual~\cite{li2026}, but with several calibrated cameras.
+
+\begin{table}[t]
+\caption{Approaches to Tray Errors (Typical Configurations)}
+\label{tab:compare}
+\centering
+\begin{tabular}{L{2.05cm}cccL{1.55cm}}
+\hline
+\textbf{Approach} & \textbf{Guides} & \textbf{Hand} & \textbf{Install} & \textbf{Price} \\
+\hline
+Paper count sheet & no & no & none & paper \\
+Barcode / RFID tracking & no & no & tags, scanners & by quote \\
+Inspection station & no & no & fixed station & by quote \\
+Tray-packing robot~\cite{sankaranarayanan2026} & -- & -- & robot cell & research \\
+\textbf{SPD Copilot} & \textbf{yes} & \textbf{yes} & \textbf{none} & \textbf{$\approx$\$2,450 per bench} \\
+\hline
+\multicolumn{5}{p{7.7cm}}{\footnotesize Guides: shows where each instrument goes during assembly. Hand: recognizes the instrument in the technician's hand. Install: fixed equipment needed.}\\
+\end{tabular}
+\end{table}
+
+The approach acts at the moment the error is made rather than after it. It needs no tags on instruments, no fixed station, and no camera mount, because the camera is worn on the glasses, so it moves with the technician to any bench, and a new tray is added as a count-sheet file rather than a software change. It is also the only option in Table~\ref{tab:compare} built entirely from consumer electronics, at about \$2,450 per bench. These are design arguments, not yet measured results: a pilot study comparing AR guidance with paper count sheets is designed and will report time, errors, and workload.
+
+\section{Cost and Benefit}
+
+\subsection{What a bench costs}
+The hardware is consumer electronics (Table~\ref{tab:cost}). The glasses list at \$649~\cite{xreal2025} and the Beam Pro at \$199~\cite{xrealstore}. The camera is the XREAL Eye add-on (\$99~\cite{xreal2025}), which clips onto the glasses, so nothing has to be mounted over the bench. Processing runs on a laptop with a graphics processor. We estimate about \$2,450 per bench, or under \$1,000 where a suitable computer is already available. Software licensing for commercial use is not included.
+
+\begin{table}[t]
+\caption{Hardware for One Assembly Bench}
+\label{tab:cost}
+\centering
+\begin{tabular}{lr}
+\hline
+\textbf{Item} & \textbf{Cost (USD)} \\
+\hline
+XREAL One Pro see-through glasses~\cite{xreal2025} & 649 \\
+XREAL Beam Pro~\cite{xrealstore} & 199 \\
+XREAL Eye camera add-on~\cite{xreal2025} & 99 \\
+Laptop with graphics processor, estimate & 1,500 \\
+\hline
+\textbf{Total per bench} & \textbf{$\approx$2,450} \\
+\end{tabular}
+\end{table}
+
+\subsection{What an error costs}
+Operating room time cost a mean of \$36 to \$37 per minute in California hospitals in fiscal year 2014~\cite{childers2018}; current costs are higher. Combined with the average delay of 10.16 minutes~\cite{nichol2024}, one delayed case costs about
+\begin{equation}
+C_{\text{delay}} \approx 10.16~\text{min} \times \$36.5/\text{min} \approx \$370
+\end{equation}
+in operating room time alone, before overtime, rescheduled cases, re-sterilization, or any harm to the patient. On these numbers, one bench costs as much as
+\begin{equation}
+N_{\text{break-even}} = \frac{\$2{,}450}{\$370} \approx 6.6
+\end{equation}
+delayed cases. Put simply, a bench pays for itself after about seven avoided delays.
+
+\subsection{An example hospital}
+The hospital studied by Alfred \textit{et al.}~\cite{alfred2021} performed about 27,900 cases a year (41,799 in 18 months), and tray defects affected about 5\% of them, roughly 1,390 cases a year. If each lost the average 10.16 minutes observed by Nichol \textit{et al.}~\cite{nichol2024}, these defects cost about \$516,000 a year in operating room time. This combines figures from two hospitals and should be read as an order of magnitude. We do not yet know what share of these errors guidance would prevent, which is what the pilot will measure, so Table~\ref{tab:scenario} shows several cases for a deployment of ten benches (about \$24,500).
+
+\begin{table}[t]
+\caption{Illustrative Savings for Ten Benches (\$24,500)}
+\label{tab:scenario}
+\centering
+\begin{tabular}{ccc}
+\hline
+\textbf{Defects prevented} & \textbf{OR time saved per year} & \textbf{Payback} \\
+\hline
+5\% & \$25,800 & 11 months \\
+10\% & \$51,700 & 6 months \\
+25\% & \$129,100 & 2.3 months \\
+\hline
+\multicolumn{3}{p{7.8cm}}{\footnotesize Based on 1,393 affected cases a year at \$370 each; operating room time only.}\\
+\end{tabular}
+\end{table}
+
+Even the most cautious case recovers the hardware within a year. Operating room time is only part of the benefit. Fewer reprocessed trays, faster training of new technicians who are guided on the job, and an automatic assembly record with a photograph for each tray all add value that we have not priced here.
+
+\section{Other Use Cases}
+
+Nothing in the core is specific to surgery. The same loop runs today on the Rubik's cube and the Pyraminx, on an eight-step lockout/tagout procedure for isolating a pump before maintenance, and on four surgical trays, including a 127-instrument organ procurement set built directly from a published count sheet. Any task with a known target arrangement and visual mistakes is a candidate:
+\begin{itemize}
+\item \textit{other medical kits:} dental, oral surgery, and veterinary trays; orthopedic loaner sets; crash carts and anesthesia carts that must be restocked to a list;
+\item \textit{maintenance and safety:} tool control on aircraft maintenance shadow boards, lockout/tagout, and equipment checklists;
+\item \textit{manufacturing and logistics:} kitting, assembly of small batches, and packing orders against a pick list;
+\item \textit{laboratories and training:} bench protocols, kit preparation, and teaching hands-on skills, which is where the cube tutor started.
+\end{itemize}
+
+\section{Limits and Next Steps}
+
+SPD Copilot is a research prototype, not a medical device. So far it has been trained and tested with true-size paper instruments and 3D-printed stand-ins rather than steel; the camera route itself is proven, since the cube tutor ran on the XREAL Eye, but the tray results so far were recorded with an overhead camera, the tray version of the bridge has been tested only with a simulated phone, and head-worn tray frames will need their own training data; the overlay is not yet anchored to the tray as a hologram; and the effect on assembly time and errors has not yet been measured. The next steps are running the Eye camera on the device, the pilot study against paper count sheets, recordings with steel instruments and sterile processing staff, and a hospital pilot that measures delays before and after. A companion paper~\cite{companion} gives the technical details and the system's measured recognition accuracy and speed.
+
+\section{Conclusion}
+
+Missing instruments delay surgery, and they come from a visual task that is still done from paper. A tutor we first built for the Rubik's cube showed that a camera, a pair of consumer AR glasses, and a strict one-step-at-a-time loop can guide physical work and catch mistakes as they happen. Applied to the sterile processing bench, that loop costs about \$2,450 per bench and pays for itself after about seven avoided delays. The pilot study will show how many delays it actually prevents.
+
+\section*{Acknowledgment}
+\tbd{Funding and thanks.} The author used Claude (Anthropic), an AI assistant, to help build the software and to draft and edit the text of this paper. The author reviewed all content, checked every figure against its source, and takes full responsibility for the paper.
+
+\begin{thebibliography}{10}
+
+\bibitem{nichol2024}
+P.~F. Nichol \textit{et al.}, ``Observed rates of surgical instrument errors point to visualization tasks as being a critically vulnerable point in sterile processing and a significant cause of lost chargeable OR minutes,'' \textit{BMC Surg.}, vol.~24, Art. no.~110, 2024, doi: 10.1186/s12893-024-02407-1.
+
+\bibitem{alfred2021}
+M.~Alfred, K.~Catchpole, E.~Huffer, L.~Fredendall, and K.~M. Taaffe, ``Work systems analysis of sterile processing: Assembly,'' \textit{BMJ Qual. Saf.}, vol.~30, no.~4, pp.~271--282, 2021, doi: 10.1136/bmjqs-2019-010740.
+
+\bibitem{childers2018}
+C.~P. Childers and M.~Maggard-Gibbons, ``Understanding costs of care in the operating room,'' \textit{JAMA Surg.}, vol.~153, no.~4, Art. no.~e176233, 2018.
+
+\bibitem{sankaranarayanan2026}
+R.~Sankaranarayanan \textit{et al.}, ``Towards autonomous instrument tray assembly for sterile processing applications,'' arXiv:2602.01679, 2026.
+
+\bibitem{deol2024}
+E.~S. Deol \textit{et al.}, ``Artificial intelligence model for automated surgical instrument detection and counting: An experimental proof-of-concept study,'' \textit{Patient Saf. Surg.}, vol.~18, Art. no.~24, 2024, doi: 10.1186/s13037-024-00406-y.
+
+\bibitem{li2026}
+S.~Li, J.~Kreimeier \textit{et al.}, ``Multi-camera AR guidance system for surgical instrument handling and assembly: Investigating workload and efficiency,'' arXiv:2606.04992, 2026.
+
+\bibitem{xreal2025}
+XREAL, ``XREAL One Pro begins general availability as company expands AR glasses capabilities with modular camera,'' press release, Jun. 18, 2025.
+
+\bibitem{xrealstore}
+XREAL, ``XREAL product catalog,'' online store. Accessed: Nov. 26, 2026. [Online]. Available: https://us.shop.xreal.com/collections/xreal-product-catalog
+
+\bibitem{companion}
+\tbd{Your Name}, ``SPD Copilot: Hand-aware augmented reality guidance for surgical instrument tray assembly,'' \tbd{venue / in preparation}.
+
+\end{thebibliography}
+
+\end{document}

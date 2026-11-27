@@ -1,0 +1,19 @@
+# MOCK instrument registry (fictional): what the tracking system would say each code is.
+# Print labels for these with: python -m training.make_codes   (stick them on the demo instruments)
+codes:
+  "SPD-KH-0001": {instrument: kelly_hemostat, serial: KH-0001}
+  "SPD-KH-0002": {instrument: kelly_hemostat, serial: KH-0002}
+  "SPD-MH-0001": {instrument: mosquito_hemostat, serial: MH-0001}
+  "SPD-MH-0002": {instrument: mosquito_hemostat, serial: MH-0002}
+  "SPD-NH-0001": {instrument: needle_holder, serial: NH-0001}
+  "SPD-MS-0001": {instrument: mayo_scissors, serial: MS-0001}
+  "SPD-MZ-0001": {instrument: metzenbaum_scissors, serial: MZ-0001}
+  "SPD-AF-0001": {instrument: adson_forceps, serial: AF-0001}
+  "SPD-TC-0001": {instrument: towel_clip, serial: TC-0001}
+  "SPD-TC-0002": {instrument: towel_clip, serial: TC-0002}
+  "SPD-AN-0001": {instrument: army_navy_retractor, serial: AN-0001}
+  "SPD-SH-0001": {instrument: scalpel_handle_3, serial: SH-0001}
+  "SPD-DM-0001": {instrument: dental_mirror, serial: DM-0001}
+  "SPD-EX-0001": {instrument: explorer, serial: EX-0001}
+  "SPD-MN-0001": {instrument: minnesota_retractor, serial: MN-0001}
+  "SPD-PE-0001": {instrument: periosteal_elevator, serial: PE-0001}

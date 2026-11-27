@@ -1,0 +1,29 @@
+# Phase 1 (no ML): UI, camera, geometry, config
+PySide6>=6.6
+opencv-python>=4.9
+numpy>=1.26
+PyYAML>=6.0
+python-dotenv>=1.0
+
+# Detection (Phase 2)
+ultralytics>=8.4      # YOLO26-seg (AGPL-3.0)
+lap>=0.5.12           # ByteTrack matching
+torch>=2.4            # mps on Apple Silicon, CUDA if available, else CPU
+torchvision
+# YOLOE (zero-shot instrument finder) pulls ultralytics' CLIP fork automatically on first use
+
+# Voice + AR client stream
+faster-whisper>=1.1   # local speech-to-text (model downloads once, ~145 MB)
+sounddevice>=0.5      # microphone
+websockets>=13        # ws://<laptop>:8765/state
+mediapipe==1.1.0      # hand tracking (weights/hand_landmarker.task)
+pypdfium2             # tools/make_print_models.py reads the paper kit PDF
+manifold3d            # tools/make_functional_models.py (solid modelling)
+
+# Kits, codes, documents, 3D models (tools/, training/make_codes.py, training/ingest_docs.py, docs/study/make_kit.py)
+zxing-cpp             # instrument codes (UDI / DataMatrix); the app runs without it
+reportlab             # printable kits (paper kit, study kit, code labels)
+pypdf                 # training/ingest_docs.py (manufacturer IFU PDFs)
+shapely               # tools/make_stl.py, tools/make_functional_models.py
+trimesh               # tools/make_stl.py
+matplotlib            # docs/paper/make_figures.py, app/logging/study_report.py (also comes with ultralytics)

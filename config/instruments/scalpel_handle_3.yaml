@@ -1,0 +1,18 @@
+id: scalpel_handle_3
+name: Scalpel handle #3
+aliases: [scalpel handle, number 3 handle, blade handle, BP handle]
+family: sharps
+specialty: [general_surgery, oral_maxillofacial]
+shape: scalpel
+length_mm: 125
+width_mm: 14
+visual_cues: Flat, straight, textured handle with a slotted blade mount at one end.
+uses:
+  - Holds small detachable blades such as #10, #11 and #15 (#15 is common in oral surgery).
+multi_purpose: Not useful without a blade; the handle alone has no cutting function.
+handling_notes:
+  - Load and remove blades with an instrument (needle holder or blade remover), never with fingers.
+  - Blades are removed before reprocessing; only the handle goes on the tray.
+common_defects: [bent or worn blade mount, burrs on the mount, worn grip texture]
+look_alikes: [scalpel_handle_4]
+source: Demo knowledge base from the project brief. Verify against the manufacturer IFU.

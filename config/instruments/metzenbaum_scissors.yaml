@@ -1,0 +1,18 @@
+id: metzenbaum_scissors
+name: Metzenbaum scissors
+aliases: [metz, metzenbaum, dissecting scissors]
+family: scissors
+specialty: [general_surgery]
+shape: scissors
+length_mm: 145
+width_mm: 40
+visual_cues: Long thin handles relative to short, delicate blades; usually curved with blunt tips.
+uses:
+  - Cutting delicate tissue.
+  - Blunt dissection (spreading tissue with closed tips).
+multi_purpose: Yes, cutting and blunt dissection. Should not be used on sutures - that dulls the delicate blades.
+handling_notes:
+  - Store open (unlocked) for sterilization.
+common_defects: [dull blades from cutting sutures, misaligned tips, loose joint]
+look_alikes: [mayo_scissors]
+source: Demo knowledge base from the project brief. Verify against the manufacturer IFU.

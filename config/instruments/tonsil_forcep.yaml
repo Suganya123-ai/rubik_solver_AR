@@ -1,0 +1,15 @@
+id: tonsil_forcep
+name: 'Tonsil forceps'
+aliases:
+- Tonsil Forcep
+family: ringed_clamps
+shape: ringed
+length_mm: 190
+width_mm: 45
+stub: true
+uses: []
+look_alikes: []
+note: 'STUB from a count sheet: identification fields only. Add uses, handling and
+  defects from the manufacturer IFU or teaching material before relying on it.'
+source: https://www.organdonationalliance.org/wp-content/uploads/2020/10/Major-INSTRUMENT-INVENTORY-CHECKLIST.pdf
+size_note: typical catalogue size (unverified; was 150 x 45 placeholder). Measure the real instrument.

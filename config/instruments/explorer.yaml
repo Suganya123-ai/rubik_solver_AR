@@ -1,0 +1,18 @@
+id: explorer
+name: Dental explorer
+aliases: [explorer, probe, sickle probe, shepherd's hook]
+family: examination
+specialty: [oral_maxillofacial]
+shape: probe
+length_mm: 150
+width_mm: 12
+visual_cues: Thin handle ending in a sharp, curved wire tip.
+uses:
+  - Detecting caries and calculus.
+  - Checking restoration margins.
+multi_purpose: Mainly tactile examination.
+handling_notes:
+  - Sharp tip - handle carefully.
+common_defects: [blunt or bent tip]
+look_alikes: []
+source: Demo knowledge base from the project brief. Verify against the manufacturer IFU.

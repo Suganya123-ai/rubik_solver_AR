@@ -1,0 +1,358 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{iftex}
+% Times, as in the IEEE template: pdfLaTeX (Overleaf, IEEE PDF eXpress) gets it from IEEEtran itself;
+% XeLaTeX / Tectonic needs the OpenType version.
+\ifXeTeX
+  \usepackage{fontspec}
+  \usepackage{unicode-math}
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+  \setmathfont{texgyretermes-math.otf}
+\else
+  \usepackage{amssymb}
+\fi
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+
+% Red, impossible-to-miss marker for anything that must be filled in before submission.
+\newcommand{\tbd}[1]{\textcolor{red}{[#1]}}
+\newcommand{\pend}{\textcolor{red}{?}}
+
+\begin{document}
+
+\title{SPD Copilot: Hand-Aware Augmented Reality Guidance for Surgical Instrument Tray Assembly}
+
+\author{
+\IEEEauthorblockN{\tbd{Your Name}}
+\IEEEauthorblockA{\tbd{Department, Institution}\\
+\tbd{City, Country}\\
+\tbd{email}}
+}
+
+\maketitle
+
+\begin{abstract}
+Most surgical tray defects are introduced while trays are assembled in sterile processing, and a missing instrument is the most frequent of them. We present SPD Copilot, a prototype that guides a technician through tray assembly one instrument at a time and shows the guidance on consumer see-through glasses. A single camera registers a printed tray mat without fiducial markers, an instance segmentation network recognizes each instrument, and hand tracking binds the guidance to the instrument the user is holding, so that the next step is offered only after that instrument rests in its slot. The system is designed to take its frames from the XREAL Eye camera clipped to the glasses; the results reported here were recorded with an overhead camera during development. The recognizer was trained without hand-drawn masks, from recordings of a true-size paper instrument kit, and every model update had to pass a selection rule fixed before its results were seen. On 20 frames from a session never used in training, the deployed model found 227 of 231 instruments and named all 227 correctly. On motion-blurred copies of the same frames it reached a mask mAP50 of 0.995, compared with 0.49 for a model trained on clean images. The full pipeline runs at about 10 frames per second on a laptop, and the drawn tray outline stays within 1.4 pixels (median) of its resting position. We also describe a low-cost study kit of printable paper instruments and functional 3D-printed instruments with simulation-checked hinges and ratchets. \tbd{Pilot result: in a within-subjects pilot with N participants, AR guidance changed assembly time by X\% and errors per tray by Y compared with a paper count sheet.}
+\end{abstract}
+
+\begin{IEEEkeywords}
+augmented reality, sterile processing, surgical instruments, instance segmentation, hand tracking, human--computer interaction
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Instrument trays reach the operating room only after a sterile processing technician has assembled them from a count sheet. Errors made at this stage travel with the tray. In an 18-month analysis at a 700-bed academic hospital, Alfred \textit{et al.}~\cite{alfred2021} found that most of 3,900 reported tray defects originated in assembly and that they touched about 5\% of 41,799 surgical cases; a missing instrument was the most common assembly defect (17.6\%). The same study attributes these failures to production pressure, tray composition, inconsistent instrument names, and limited training~\cite{alfred2021}.
+
+Recent systems attack parts of this problem. Robots can sort and pack instruments~\cite{sankaranarayanan2026}, camera-based counters can tally instruments on a tray~\cite{deol2024}, and head-mounted displays can walk scrub nurses through the assembly of instrument sets~\cite{li2026}. What is still missing is support for the person who builds the tray: a system that tells the technician, while they work, where the instrument in their hand belongs and that does not move on until it is there. Verification stations check a finished tray, and the closest AR system~\cite{li2026} assembles instruments rather than laying out a tray and relies on several calibrated cameras.
+
+This paper describes SPD Copilot, a research prototype built around consumer optical see-through glasses (XREAL One Pro) with their clip-on XREAL Eye camera, an XREAL Beam Pro, and a laptop. It grew out of an earlier Rubik's cube tutor of ours that ran on the same glasses and camera. During development of the tray system, and for the results reported here, an overhead camera stood in for the Eye. The camera registers the tray mat without markers and recognizes each instrument, including one held in the hand; the glasses show a single instruction at a time. Our first live tests exposed a simple but damaging failure: the guide skipped to the next instrument as soon as the current one was lifted. Most of the design that follows comes from fixing that.
+
+Our contributions are:
+\begin{enumerate}
+\item a markerless, single-camera assistant for tray assembly that runs on a laptop, takes its frames from the XREAL Eye on the glasses through a Beam Pro bridge, and displays on the same glasses;
+\item hand-aware one-step guidance, in which a hand lock ties the current step to the instrument being held and completes the step only after the instrument has settled in its slot;
+\item a recognition pipeline trained without hand-drawn masks, made robust to blur and low light by training on degraded images and averaging weights under a selection rule fixed in advance;
+\item a reproducible low-cost study kit of true-size paper instruments and functional 3D-printed instruments; and
+\item a within-subjects pilot protocol, comparing a paper count sheet with AR guidance, in which the same camera scores every trial.
+\end{enumerate}
+SPD Copilot is a research prototype and not a medical device. All recognition results reported here were obtained with stand-in instruments, not stainless steel.
+
+\section{Related Work}
+
+\subsection{Automation and verification in sterile processing}
+Sankaranarayanan \textit{et al.}~\cite{sankaranarayanan2026} built a robotic cell that sorts 31 instrument types and packs them into trays, using YOLO12 detection and a cascaded ResNet classifier trained on 6,975 annotated images. Deol \textit{et al.}~\cite{deol2024} showed that a YOLOv9 detector can count 11 instrument types on a simulated tray with 98.5\% precision and 99.9\% recall against the background. Both lines of work either replace the technician or check a result; neither guides a person during assembly. We include a check-on-request condition in our study protocol (Section~\ref{sec:study}) so that guidance can be compared with this style of verification.
+
+\subsection{AR guidance for surgical instruments}
+Li \textit{et al.}~\cite{li2026} combined marker-free multi-camera 6D pose estimation with an AR head-mounted display. In a simulated knee arthroplasty with 29 scrub nurses, AR guidance shortened task time by 21.3\% (4.76~min) relative to a paper manual and lowered perceived workload. We study a different task, laying out a complete tray in sterile processing, and use a single camera with planar tray coordinates instead of full 6D pose.
+
+\subsection{Egocentric assistance}
+HoloAssist~\cite{wang2023holoassist} and IndustReal~\cite{schoonbeek2024industreal} record people performing procedural tasks, including their mistakes, so that assistants can learn to notice errors. Our tray model is explicit: every instrument has a slot with a position and an orientation, so a mistake is a measured offset rather than a learned category.
+
+\subsection{Instrument recognition}
+HOSPI-Tools~\cite{rodrigues2022hospi} offers images of 360 instrument classes organized by specialty, pack, set, and tool, and public dental datasets~\cite{dental} cover oral surgery. Look-alike pairs such as Kelly and mosquito hemostats or Mayo and Metzenbaum scissors remain the difficult cases. We use public data only to initialize the detector and fine-tune it on recordings of our own stand-in kit.
+
+\section{System Overview}
+
+Fig.~\ref{fig:arch} shows the system. Perception and guidance run on a laptop (Apple M1 Pro, PyTorch on the integrated GPU), and the glasses only display. In the target configuration the XREAL Eye camera on the glasses supplies the frames, streamed through the Beam Pro. During development an iPhone mounted above the bench supplied 1920$\times$1080 frames instead, and all results in Section~\ref{sec:eval} use it. Each frame passes through tray registration, instrument segmentation, and hand tracking, which runs in parallel with the segmentation network. A hand lock and a guide then decide the one instruction that is shown and spoken.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/architecture.pdf}
+\caption{System architecture. Frames from the XREAL Eye camera on the glasses (or, during development, from an overhead camera) pass through one laptop pipeline; the hand lock decides the single instruction the glasses show.}
+\label{fig:arch}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/hud.png}
+\caption{Guidance produced by the system on a frame recorded with the overhead development camera and the paper kit. Left: laptop view. The user holds the Metzenbaum scissors; their slot (C2) is highlighted, an arrow leads to it, fingertips are tracked, and the bottom line gives the remaining offset (``slide right $\sim$15~mm $\cdot$ slide up $\sim$40~mm''). Right: the same state as drawn for the see-through glasses, where black is transparent.}
+\label{fig:hud}
+\end{figure*}
+
+The XREAL One Pro is connected as an external display. A full-screen glasses view on a black background, which the optical see-through lenses render as transparent, shows the tray with the current slot, an arrow from the held instrument, and one line of instruction (Fig.~\ref{fig:hud}). Because the glasses track only head rotation (three degrees of freedom), the overlay is a view of the tray rather than a hologram anchored to it. An Android application on the Beam Pro switches on the Eye camera, streams 1280-pixel JPEG frames to the laptop over a WebSocket with one frame in flight, and receives the rendered guidance back; with this head-worn camera the tray is re-registered on every frame (Section~IV-A). The camera route is the one our cube tutor used on the device, where it also ran entirely on the Beam Pro; the tray version of the bridge has so far been tested only with a simulated phone.
+
+Trays (zones, slots, and counts) and instruments (names, sizes, uses, and tip rules) are defined in YAML files, so a new tray requires no code. Every session is logged as timestamped events, which the study uses to measure time and errors.
+
+\section{Tray Registration and Instrument Recognition}
+
+\subsection{Markerless tray registration}
+The tray is a printed 480$\times$320~mm mat divided into seven zones (sharps, clamping, cutting, grasping, suturing, draping, and retraction) with one slot per instrument. Each slot stores a center, an angle, and the outline of its instrument. SIFT features~\cite{lowe2004} of the mat are matched to the frame and a RANSAC homography~\cite{fischler1981} maps tray millimeters to pixels.
+
+Three decisions made registration stable at the bench. First, frames are matched at a width of 1920 pixels, enlarging smaller frames, against the mat image and two blurred copies of it; a blur of only 2 pixels had reduced the matched points from 89 to 10. Second, weak fits are rejected, the overlay follows a movement only when three consecutive fits agree, and at rest it uses the median of the last five. Third, the system never guesses. An earlier fallback that fitted the largest rectangle in the image locked onto the white paper around the mat, about 125 pixels from the true position, so it was removed. With a fixed camera the last confident position is kept across restarts; without any position the guide waits. For a head-worn camera, a moving-camera mode re-registers every frame and keeps no memory.
+
+\subsection{Detection, tracking, and pose}
+A YOLO26s instance segmentation network~\cite{yolo26} runs at an input size of 1024 pixels. ByteTrack~\cite{zhang2022bytetrack} associates detections over time; each track's name is a vote over its last eight frames, and a briefly missed instrument is kept for four frames. The instrument's angle comes from its mask together with a per-instrument rule that identifies the tip end. We locate an instrument by the center of the minimum-area rectangle around its mask rather than by the mask centroid, because the finger rings of hinged instruments pull the centroid 20--30~mm toward the handle. This change halved the median position error of correctly placed instruments, from 24 to 11~mm.
+
+Profiling showed that most of the per-frame cost lay not in the network but in mask post-processing at full resolution. Thresholding masks on the GPU at network resolution and enlarging them only inside each bounding box, together with running the hand tracker in parallel, reduced the time per frame from 276~ms to about 90~ms.
+
+\subsection{Training data without hand-drawn masks}
+A detector pre-trained on public images (HOSPI-Tools~\cite{rodrigues2022hospi}, a dental set~\cite{dental}, and openly licensed Roboflow collections; 52 classes) named 95.1\% of held-out public instruments correctly but misnamed most of our paper stand-ins, for example Kelly hemostats as Allis forceps. We therefore fine-tuned on recordings of the kit, made with the overhead camera at 1920$\times$1080.
+
+The labels were generated rather than drawn. For each of 16 instrument types we recorded a clip containing only that type, which fixes the class of every outline. Outlines came from the difference between each frame and a clip of the empty mat, after warping both with the mat homography so that camera drift did not matter, supplemented by proposals from YOLOE~\cite{wang2025yoloe} and MobileSAM~\cite{zhang2023mobilesam}. For clips of the full tray laid out with deliberate mistakes, detections were grouped across frames by tray position, length, and width, and each group was named once by eye; a frame was kept only if every confident detection had a name and no unexplained object remained. Printed lengths exposed one labelling error, in which the Kelly and mosquito clips contained each other's cut-outs. In total 981 frames were kept and 272 rejected. Cut-and-paste scenes, including instruments held in real hands cut out of the recordings with the hand tracker, brought the final training set to 6,535 images.
+
+\subsection{Degraded-image training and weight averaging}
+A head-worn camera produces blurred, dark, and low-resolution images. Models trained on sets in which 30--50\% of the images were degraded (motion blur, defocus, darkness with noise and heavy JPEG compression, and reduced resolution) were much more robust but drew slightly looser outlines on clean frames. Averaging their weights with those of the clean model retained both properties~\cite{wortsman2022soups,wortsman2022wiseft}:
+\begin{equation}
+\theta = \alpha\,\theta_{\text{robust}} + (1-\alpha)\,\theta_{\text{clean}}, \qquad \alpha \in [0.5, 0.9].
+\end{equation}
+
+Most outlines in our clean test set had been drawn by earlier models, so a high score on it partly rewards agreeing with them. To avoid choosing models by such a score, we fixed a selection rule before seeing the results. A candidate replaces the deployed model only if it loses no more than 0.005 mask mAP50 or 0.01 box mAP50-95 on clean frames, no more than 0.005 on a fresh clip never used in training, and no more than 0.01 on degraded copies of that clip, and if it improves the overall score
+\begin{equation}
+S = \tfrac{1}{3}\left(m_{\text{clean}} + m_{\text{fresh}} + \bar{m}_{\text{degraded}}\right)
+\end{equation}
+by at least 0.003, where $m$ is mask mAP50-95 and $\bar{m}_{\text{degraded}}$ averages five degraded sets. A candidate that holds $S$ within 0.002 also qualifies if it gains at least 0.02 on a test of hand-held and overlapping instruments. The deployed model combines 0.2 of the clean model with 0.8 of the most recent robust model.
+
+\section{Hand-Aware One-Step Guidance}
+\label{sec:guide}
+
+Guidance compares each instrument's position and angle, in tray millimeters, with its slot. Within 30~mm and 20$^\circ$ the instrument counts as placed; instruments that touch a neighbor receive 35$^\circ$, because their masks are cut where they overlap. Only one instrument is emphasized at any time, in the order: the instrument in the hand, then the next slot in tray order, then the first correction. Filled slots disappear from the display, and a single line such as ``Step 3 of 12: place the Kelly hemostat in slot B1 (clamping zone), tips up'' is shown and spoken.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/handlock.pdf}
+\caption{Hand lock and guided step, with the thresholds used in the implementation. A step completes only after the held instrument has settled in its slot.}
+\label{fig:lock}
+\end{figure}
+
+Our first version advanced as soon as the current instrument was detected inside its slot. In live use the guide then jumped ahead the moment an instrument was picked up and carried over the tray. Logs from these sessions showed why. The tracker reassigned identities constantly (track numbers reached 161 within 97~s), the detector renamed paper instruments once they were lifted and tilted, and correctly placed instruments sitting 20--29~mm from the slot center flickered across the tolerance.
+
+The hand lock (Fig.~\ref{fig:lock}) addresses these failures. MediaPipe~\cite{zhang2020mediapipe} provides 21 landmarks per hand, which are mapped into tray coordinates. An instrument counts as picked up when fingertips touch its mask and it then moves at least 12~mm. From that moment the system follows the instrument by its own position and that of the hand, not by the tracker identity or the detector label. Its name is frozen to the one it had while lying flat, its target slot is fixed, and it is never matched to an instrument lying still in the pile. A step completes only when the instrument has moved less than 6~mm with no hand on it for 0.8~s inside the tolerance. A placement outside the tolerance yields one spoken correction (``Not quite. Slide up about 40 millimeters'') and keeps the instrument as the focus. Once an instrument has rested for 0.6~s, the detector's label is trusted again, which fixed a case in which two look-alike instruments swapped names after being put down. Completed slots remain complete through detection flicker and reopen only if their instrument is missing for 3~s or is lifted out again.
+
+\section{Copilot Agent Layer}
+
+A language-model agent runs alongside the guide but never controls the procedure, which is a fixed state machine (idle, assembling, awaiting sign-off, released). The agent accepts spoken requests through push-to-talk speech recognition, such as starting a tray for a case or asking whether a substitute is allowed. Its answers are grounded in the live tray state, a knowledge file for each of 47 instruments, and manufacturers' instructions for use, and each answer cites its source. Before release, a safety gate checks every slot, extra instruments, tray identity, and detection confidence, and the system writes an assembly record with an evidence photograph in which faces are blurred. Inventory and scheduling are simulated. The agent is not part of the pilot comparison, which isolates placement guidance.
+
+\section{Low-Cost Study Kit}
+
+\subsection{True-size paper kit}
+Each instrument is an openly licensed photograph from Wikimedia Commons, scaled so that its length matches the catalogue length, printed on A4 paper, and cut out. The mat is tiled across A4 sheets with alignment marks. The kit covers four trays and 46 instruments and also works when printed in black and white, where mat registration still found 150--230 matches with at most 2 pixels of error. Paper preserves the spatial demands of the task, namely finding, orienting, and placing look-alike instruments, but not their weight, reflections, or hinges.
+
+\subsection{Functional 3D-printed instruments}
+To narrow that gap we generated printable instruments whose outlines are traced from the same photographs at catalogue length, so that each print fits its slot. The eleven models (the nine instrument types of the tray and two distractors) print as 24 parts, about 132~g of PLA if printed solid, and use ten M3 screws with lock nuts. Table~\ref{tab:prints} summarizes the mechanisms. Hemostats, the needle holder, and the towel clamp consist of two halves joined by a lap joint and an M3 pivot, with serrated jaws and a sawtooth ratchet that is released by twisting the rings, as on a steel instrument. The scissors' blades overlap and shear.
+
+\begin{table}[t]
+\caption{Functional 3D-printed instruments}
+\label{tab:prints}
+\centering
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}p{3.65cm}c}
+\hline
+\textbf{Instrument} & \textbf{Mechanism} & \textbf{Clicks} \\
+\hline
+Kelly, mosquito, Crile hemostats & two halves on an M3 pivot, ratchet; opens 30$^\circ$ & 3, 2, 1 \\
+Needle holder & same, opens 25$^\circ$ & 3 \\
+Towel clamp & same, opens 35$^\circ$ & 2 \\
+Mayo, Metzenbaum scissors & two halves, shearing blades; opens 40$^\circ$ & -- \\
+Adson forceps & one piece, spring arms & -- \\
+Retractors, scalpel handle & one piece & -- \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/printed.pdf}
+\caption{The printed Kelly hemostat as designed (blue: half A, orange: half B). (a)~Closed, as printed. (b)~Opened to 30$^\circ$ about the M3 pivot without contact between the halves. (c)~Section through the ratchet: the teeth mesh when the instrument is closed. (d)~Pulled half a tooth toward opening: red marks material that would have to pass, so the ratchet holds.}
+\label{fig:printed}
+\end{figure}
+
+Every design was checked in simulation before export (Fig.~\ref{fig:printed}). Each part is a closed solid in which every edge belongs to exactly two triangles, prints without supports, and is at least 1.6~mm wide everywhere, and every length is within 2\% of the catalogue length. Each hinge swings from closed to fully open without contact, also when every part is printed 0.15~mm oversize. The ratchet teeth (1.8~mm pitch, 1.0~mm height) mesh when closed, lock when pulled half a tooth open, seat at the next click, and release when the rings are twisted; a 0.82~mm locking face keeps them engaged if the teeth print 0.2~mm short. These are simulations. At the time of writing the parts are being printed, so pivot friction and click force are untested, and the detector has not yet been trained on printed instruments.
+
+\section{Technical Evaluation}
+\label{sec:eval}
+
+All numbers in this section were measured on an Apple M1 Pro with 16~GB of memory, using the evaluation scripts included with the system.
+
+\subsection{Recognition}
+On the fresh clip, 20 frames of a session never used in training and containing 231 instruments, the deployed model found 227 instruments (98.3\%) with a mask overlapping the label by an IoU of at least 0.5. It named all 227 correctly and produced no false detections.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/robustness.pdf}
+\caption{Mask mAP50 on eight test sets for the model trained on clean images and the deployed weight-averaged model. ``Fresh'' frames come from a session never used in training; the hand-held set is synthetic.}
+\label{fig:robust}
+\end{figure}
+
+Fig.~\ref{fig:robust} compares the deployed model with the model trained only on clean images. The two are level on clean frames (0.888 vs.\ 0.866 mask mAP50). Under degradation the clean model fails, falling to 0.446 on motion-blurred frames and to 0.486 on motion-blurred copies of the fresh clip, while the deployed model keeps 0.852 and 0.995. Table~\ref{tab:select} shows the selection rule at work. The robust model without averaging was the best on hand-held instruments but lost 0.017 in the overall score, so the rule rejected it; the averaged model kept most of its gain on hand-held instruments without that loss.
+
+\begin{table}[t]
+\caption{Selection-rule outcomes (mask mAP50-95)}
+\label{tab:select}
+\centering
+\begin{tabular}{lccl}
+\hline
+\textbf{Model} & \textbf{\textit{S}} & \textbf{Hand-held} & \textbf{Verdict} \\
+\hline
+Clean-trained (v4) & 0.592 & 0.609 & baseline \\
+0.3 v4 + 0.7 v6m & 0.684 & 0.667 & admitted \\
+v7a, not averaged & 0.668 & 0.736 & rejected \\
+0.2 v4 + 0.8 v7a & \textbf{0.687} & 0.730 & admitted (deployed) \\
+\hline
+\end{tabular}
+\end{table}
+
+The weakest classes on clean frames are the periosteal elevator (0.68 mask mAP50), the Minnesota retractor (0.73), the Crile hemostat (0.74), and the scalpel handle (0.75); on the hand-held set they are the dental explorer (0.67) and the Crile hemostat (0.71). The Crile and Minnesota instruments are the distractors in our study, so a miss on them would surface as a distractor wrongly accepted onto the tray.
+
+\subsection{Speed}
+Table~\ref{tab:speed} lists median times over 40 frames of a recorded 1920$\times$1080 session. The full pipeline takes 97~ms per frame, or about 10 frames per second. Re-matching the mat is the most expensive step, so it runs in a background thread twice per second once the mat has been found.
+
+\begin{table}[t]
+\caption{Median processing time per frame}
+\label{tab:speed}
+\centering
+\begin{tabular}{lc}
+\hline
+\textbf{Stage} & \textbf{Time (ms)} \\
+\hline
+Segmentation, tracking, and pose (1024 px) & 85 \\
+Hand tracking (in parallel) & 33 \\
+Full pipeline including guidance & 97 \\
+Mat re-matching (background, 2\,Hz) & 296 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Tray registration}
+In a 124-frame session in which the camera and the mat did not move, the drawn tray outline stayed within 1.4 pixels of its resting position at the median (95th percentile 3.3 pixels). At 1.34 pixels per millimeter this corresponds to about 1.0 and 2.5~mm. Five frames recorded during large hand movements were more than 10 pixels off, with a maximum of 17.8 pixels. When the frames were reduced to 960$\times$540, simulating a lower-resolution camera, the median remained 1.4 pixels and the maximum fell to 5.5 pixels.
+
+\subsection{Guidance stability}
+We replayed the same session in guided mode with a simulated clock, one frame per 1.5~s for 186~s, with and without hand tracking. In neither replay did the current step move backward in the tray order, and 10 of the 12 slots ended marked complete. Because the session contains deliberate placement mistakes and is not a complete assembly, this replay tests stability rather than accuracy; accuracy is measured in the pilot study.
+
+\section{Pilot User Study}
+\label{sec:study}
+
+\subsection{Design}
+The pilot follows a within-subjects design in which each participant assembles the same 12-instrument tray once with a paper count sheet (condition A) and once with AR guidance (condition C). The tray holds a scalpel handle, two Kelly and two mosquito hemostats, Mayo and Metzenbaum scissors, Adson forceps, a needle holder, two towel clamps, and an Army-Navy retractor, each with its tips toward the top of the tray. The basket also contains two distractors that must stay off the tray: a Crile hemostat, which has the same length as a Kelly hemostat, and a Minnesota retractor. The basket is shuffled before every trial.
+
+In condition A the participant uses a count sheet and a layout diagram, and the screen shows nothing; the camera records the outcome only. In condition C the participant wears the glasses and receives the guidance described in Section~\ref{sec:guide}. An optional condition B, in which the participant may request a check that lists missing or misplaced instruments but never shows where they go, approximates fixed-station verification and is run when time allows. We hypothesized that, compared with condition A, AR guidance would (H1) shorten assembly time, (H2) leave fewer errors in the finished tray, and (H3) lower workload.
+
+\subsection{Participants and procedure}
+We recruited \tbd{N} participants \tbd{(recruitment, age, sex, prior tray-assembly and AR experience)}. The protocol was \tbd{approved by / exempted by the ethics board, reference number}, and all participants gave informed consent. Odd-numbered participants performed condition A first and even-numbered participants condition C first. Each condition began with two minutes of practice on two instruments not used in the trial. The experimenter read a fixed instruction, started the trial when the participant began, stopped it when the participant said ``done'', and gave no help. A session lasted about 25~min.
+
+\subsection{Measures and analysis}
+Assembly time was measured from start to ``done''. Errors in the finished tray (missing instruments, distractors left on the tray, and instruments in the wrong section) were read by the camera at the end of every trial and checked by the experimenter; misalignments within the correct slot were recorded separately. After each trial participants completed the raw NASA-TLX~\cite{hart1988,hart2006} and rated their confidence that the tray was correct on a five-point scale. At the end of the session they reported prior experience, their preferred method, and any discomfort while wearing the glasses. Given the sample size, we report per-condition medians and paired differences and use the exact two-sided Wilcoxon signed-rank test~\cite{wilcoxon1945}; the analysis script was fixed before data collection.
+
+\subsection{Results}
+
+\tbd{Results to be inserted from the study report. Do not submit before this subsection and Table~\ref{tab:pilot} are complete.}
+
+\begin{table}[t]
+\caption{Pilot results (medians; paired difference C$-$A)}
+\label{tab:pilot}
+\centering
+\begin{tabular}{lcccc}
+\hline
+\textbf{Measure} & \textbf{A} & \textbf{C} & \textbf{C$-$A} & \textbf{\textit{p}} \\
+\hline
+Assembly time (s) & \pend{} & \pend{} & \pend{} & \pend{} \\
+Errors per tray & \pend{} & \pend{} & \pend{} & \pend{} \\
+Distractors on tray & \pend{} & \pend{} & \pend{} & \pend{} \\
+Wrong section & \pend{} & \pend{} & \pend{} & \pend{} \\
+Raw TLX (0--100) & \pend{} & \pend{} & \pend{} & \pend{} \\
+Confidence (1--5) & \pend{} & \pend{} & \pend{} & \pend{} \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Discussion and Limitations}
+
+The most useful lesson from building SPD Copilot is that step-by-step guidance has to follow the physical object, not a step counter. Detection noise that is harmless for counting a finished tray (an identity that changes, a label that flips while an instrument is lifted, a position that hovers around the tolerance) is enough to make a step-based guide skip ahead. Binding the step to the instrument in the hand and waiting for it to settle removed these jumps without making the detector itself any more accurate. We expect the same principle to carry over to other guided placement tasks with look-alike parts.
+
+The work has clear limitations. The instruments are stand-ins: paper and plastic lack the weight, reflections, and hinges of steel, and the modules we built for steel instruments (a look-alike classifier, an open/closed check, and a damage check) were not evaluated here. Our test sets are small, the clean set was labelled partly by earlier models, and the hand-held set is synthetic, so a larger hand-checked test set recorded on different days and under different lighting is needed. The Crile and mosquito hemostats remain the most confusable pair. The glasses act as a three-degree-of-freedom display, so the overlay is not world-locked, the tray version of the Eye bridge has not yet been run on the device (the same camera route ran our cube tutor), and the recognizer has not yet seen head-worn tray frames. The 30~mm and 20$^\circ$ tolerance suits loosely laid paper instruments rather than real trays, and motion blur shifts measured positions by about 5--10~mm. Finally, the pilot involves one tray, mostly novices, and a small sample, and it does not evaluate the agent layer, so it can show feasibility and the direction of an effect but not clinical benefit.
+
+\section{Conclusion}
+
+SPD Copilot shows that a single camera, a laptop, and consumer see-through glasses suffice to guide tray assembly one instrument at a time, at about 10 frames per second, with a stable tray overlay and a guide that does not skip ahead. Hand-aware focus was the change that made the guidance usable in live tests. Next we will report the pilot, fine-tune the recognizer on the printed instruments under the same selection rule, record training data through the glasses' own camera, and repeat the study with steel instruments and sterile processing staff.
+
+\section*{Acknowledgment}
+\tbd{Funding and thanks.} The author used Claude (Anthropic), an AI assistant, to help write the system's software and evaluation scripts, generate the figures, and draft and edit the text of this paper. The author reviewed all generated content, verified every reported number against the system's outputs, and takes full responsibility for the paper.
+
+\begin{thebibliography}{20}
+
+\bibitem{alfred2021}
+M.~Alfred, K.~Catchpole, E.~Huffer, L.~Fredendall, and K.~M. Taaffe, ``Work systems analysis of sterile processing: Assembly,'' \textit{BMJ Qual. Saf.}, vol.~30, no.~4, pp.~271--282, 2021, doi: 10.1136/bmjqs-2019-010740.
+
+\bibitem{sankaranarayanan2026}
+R.~Sankaranarayanan \textit{et al.}, ``Towards autonomous instrument tray assembly for sterile processing applications,'' arXiv:2602.01679, 2026.
+
+\bibitem{deol2024}
+E.~S. Deol \textit{et al.}, ``Artificial intelligence model for automated surgical instrument detection and counting: An experimental proof-of-concept study,'' \textit{Patient Saf. Surg.}, vol.~18, Art. no.~24, 2024, doi: 10.1186/s13037-024-00406-y.
+
+\bibitem{li2026}
+S.~Li, J.~Kreimeier \textit{et al.}, ``Multi-camera AR guidance system for surgical instrument handling and assembly: Investigating workload and efficiency,'' arXiv:2606.04992, 2026.
+
+\bibitem{wang2023holoassist}
+X.~Wang \textit{et al.}, ``HoloAssist: An egocentric human interaction dataset for interactive AI assistants in the real world,'' in \textit{Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)}, 2023.
+
+\bibitem{schoonbeek2024industreal}
+T.~J. Schoonbeek, T.~Houben, H.~Onvlee, P.~H.~N. de~With, and F.~van~der Sommen, ``IndustReal: A dataset for procedure step recognition handling execution errors in egocentric videos in an industrial-like setting,'' in \textit{Proc. IEEE/CVF Winter Conf. Appl. Comput. Vis. (WACV)}, 2024.
+
+\bibitem{rodrigues2022hospi}
+M.~Rodrigues, M.~Mayo, and P.~Patros, ``HOSPI-Tools dataset -- DSLR,'' Zenodo, 2022. [Online]. Available: https://zenodo.org/records/6796559
+
+\bibitem{dental}
+``Annotated dental instrument dataset for YOLO object detection,'' Mendeley Data. [Online]. Available: https://data.mendeley.com/datasets/mh6zpc7y9g
+
+\bibitem{lowe2004}
+D.~G. Lowe, ``Distinctive image features from scale-invariant keypoints,'' \textit{Int. J. Comput. Vis.}, vol.~60, no.~2, pp.~91--110, 2004.
+
+\bibitem{fischler1981}
+M.~A. Fischler and R.~C. Bolles, ``Random sample consensus: A paradigm for model fitting with applications to image analysis and automated cartography,'' \textit{Commun. ACM}, vol.~24, no.~6, pp.~381--395, 1981.
+
+\bibitem{yolo26}
+Ultralytics, ``Ultralytics YOLO26,'' 2026. [Online]. Available: https://github.com/ultralytics/ultralytics
+
+\bibitem{zhang2022bytetrack}
+Y.~Zhang \textit{et al.}, ``ByteTrack: Multi-object tracking by associating every detection box,'' in \textit{Proc. Eur. Conf. Comput. Vis. (ECCV)}, 2022.
+
+\bibitem{wang2025yoloe}
+A.~Wang, L.~Liu, H.~Chen, Z.~Lin, J.~Han, and G.~Ding, ``YOLOE: Real-time seeing anything,'' arXiv:2503.07465, 2025.
+
+\bibitem{zhang2023mobilesam}
+C.~Zhang \textit{et al.}, ``Faster segment anything: Towards lightweight SAM for mobile applications,'' arXiv:2306.14289, 2023.
+
+\bibitem{wortsman2022soups}
+M.~Wortsman \textit{et al.}, ``Model soups: Averaging weights of multiple fine-tuned models improves accuracy without increasing inference time,'' in \textit{Proc. Int. Conf. Mach. Learn. (ICML)}, 2022.
+
+\bibitem{wortsman2022wiseft}
+M.~Wortsman \textit{et al.}, ``Robust fine-tuning of zero-shot models,'' in \textit{Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2022.
+
+\bibitem{zhang2020mediapipe}
+F.~Zhang \textit{et al.}, ``MediaPipe Hands: On-device real-time hand tracking,'' arXiv:2006.10214, 2020.
+
+\bibitem{hart1988}
+S.~G. Hart and L.~E. Staveland, ``Development of NASA-TLX (Task Load Index): Results of empirical and theoretical research,'' \textit{Adv. Psychol.}, vol.~52, pp.~139--183, 1988.
+
+\bibitem{hart2006}
+S.~G. Hart, ``NASA-Task Load Index (NASA-TLX); 20 years later,'' in \textit{Proc. Hum. Factors Ergon. Soc. Annu. Meet.}, vol.~50, no.~9, pp.~904--908, 2006.
+
+\bibitem{wilcoxon1945}
+F.~Wilcoxon, ``Individual comparisons by ranking methods,'' \textit{Biometrics Bull.}, vol.~1, no.~6, pp.~80--83, 1945.
+
+\end{thebibliography}
+
+\end{document}

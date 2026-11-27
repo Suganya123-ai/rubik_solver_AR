@@ -1,0 +1,15 @@
+id: allis_forceps
+name: Allis Tissue Forceps 3-4 Teeth
+aliases:
+- ALLIS TISSUE FORCEPS 3-4 TEETH
+family: ringed_clamps
+shape: ringed
+length_mm: 155
+width_mm: 45
+stub: true
+uses: []
+look_alikes: []
+note: 'STUB from a count sheet: identification fields only. Add uses, handling and
+  defects from the manufacturer IFU or teaching material before relying on it.'
+source: https://www.surgicalholdings.co.uk/minor-general-set.html
+size_note: typical catalogue size (unverified; was 150 x 45 placeholder). Measure the real instrument.

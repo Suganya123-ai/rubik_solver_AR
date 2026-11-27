@@ -1,0 +1,15 @@
+id: seldin_retractor
+name: Seldin retractor
+aliases: [seldin, seldin elevator]
+family: retractor
+specialty: [oral_maxillofacial]
+shape: elevator
+length_mm: 170
+width_mm: 15
+stub: true
+visual_cues: Flat periosteal-elevator style retractor with broad, slightly curved blade ends.
+uses:
+  - Retracting a mucoperiosteal flap; listed in the mock inventory as the substitute for a Minnesota retractor.
+look_alikes: [periosteal_elevator, minnesota_retractor]
+note: 'STUB: added so the mock substitution (POL-SPD-014 demo) has a real instrument entry. Check size against the real one.'
+size_note: typical catalogue size (unverified). Measure the real instrument.

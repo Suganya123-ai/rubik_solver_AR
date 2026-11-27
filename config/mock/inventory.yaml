@@ -1,0 +1,16 @@
+# MOCK sterile-storage inventory (fictional). on_shelf = sterile, individually wrapped spares.
+# substitutes = what policy POL-SPD-014 allows when no same-type spare exists.
+instruments:
+  scalpel_handle_3:     {on_shelf: 4, location: "Sterile storage A-03"}
+  mayo_scissors:        {on_shelf: 1, location: "Sterile storage A-07"}
+  metzenbaum_scissors:  {on_shelf: 0, location: "Sterile storage A-07", substitutes: []}
+  adson_forceps:        {on_shelf: 3, location: "Sterile storage A-11"}
+  kelly_hemostat:       {on_shelf: 0, location: "Sterile storage B-02", substitutes: [{name: "Crile hemostat 14 cm", location: "Sterile storage B-03", on_shelf: 2}]}
+  mosquito_hemostat:    {on_shelf: 2, location: "Sterile storage B-02"}
+  needle_holder:        {on_shelf: 0, location: "Sterile storage B-05", substitutes: [], loaner: "Loaner set LN-22 arrives 14:00"}
+  towel_clip:           {on_shelf: 6, location: "Sterile storage C-01"}
+  army_navy_retractor:  {on_shelf: 1, location: "Sterile storage C-04"}
+  dental_mirror:        {on_shelf: 5, location: "Dental storage D-01"}
+  explorer:             {on_shelf: 3, location: "Dental storage D-01"}
+  minnesota_retractor:  {on_shelf: 0, location: "Dental storage D-02", substitutes: [{name: "Seldin retractor", location: "Dental storage D-02", on_shelf: 1}]}
+  periosteal_elevator:  {on_shelf: 2, location: "Dental storage D-03"}

@@ -1,0 +1,15 @@
+id: knife_handle
+name: '#3L Knife Handle'
+aliases:
+- '#3L Knife Handle'
+family: sharps
+shape: scalpel
+length_mm: 210
+width_mm: 14
+stub: true
+uses: []
+look_alikes: []
+note: 'STUB from a count sheet: identification fields only. Add uses, handling and
+  defects from the manufacturer IFU or teaching material before relying on it.'
+source: https://www.organdonationalliance.org/wp-content/uploads/2020/10/Major-INSTRUMENT-INVENTORY-CHECKLIST.pdf
+size_note: typical catalogue size (unverified; was 130 x 14 placeholder). Measure the real instrument.

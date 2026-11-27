@@ -1,0 +1,18 @@
+id: mayo_scissors
+name: Mayo scissors
+aliases: [mayo, heavy scissors, suture scissors (straight)]
+family: scissors
+specialty: [general_surgery]
+shape: scissors
+length_mm: 150
+width_mm: 45
+visual_cues: Heavy scissors with ring handles, short thick blades and blunt tips; straight or curved.
+uses:
+  - Curved Mayo - cutting heavy tissue such as fascia.
+  - Straight Mayo - cutting sutures.
+multi_purpose: Yes. Curved and straight versions serve different roles (heavy tissue vs sutures).
+handling_notes:
+  - Store open (unlocked) for sterilization so steam reaches the joint.
+common_defects: [dull or nicked blades, loose or stiff joint, misaligned tips]
+look_alikes: [metzenbaum_scissors]
+source: Demo knowledge base from the project brief. Verify against the manufacturer IFU.
